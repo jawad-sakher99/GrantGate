@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: grantgate-db
+    environment:
+      POSTGRES_USER: grantgate_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: grantgate
+    ports:
+      - "5432:5432"
+    volumes:
+      - grantgate_data:/var/lib/postgresql/data
+
+volumes:
+  grantgate_data:
