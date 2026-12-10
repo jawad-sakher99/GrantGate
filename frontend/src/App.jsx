@@ -6,6 +6,7 @@ import CallProposals from "./pages/CallProposals.jsx";
 import Calls from "./pages/Calls.jsx";
 import MyProposals from "./pages/MyProposals.jsx";
 import { EditProposal, NewProposal } from "./pages/ProposalForm.jsx";
+import { MyReviews, ReviewForm } from "./pages/Reviews.jsx";
 
 export default function App() {
   const [me, setMe] = useState(undefined); // undefined while loading
@@ -34,7 +35,12 @@ export default function App() {
         <strong>GrantGate</strong>
         <nav>
           <Link to="/">Calls</Link>
-          {me.role === "researcher" && <Link to="/proposals">My proposals</Link>}
+          {me.role === "researcher" && (
+            <>
+              <Link to="/proposals">My proposals</Link>
+              <Link to="/reviews">My reviews</Link>
+            </>
+          )}
         </nav>
         <span>
           {me.full_name} · {me.role}
@@ -56,6 +62,8 @@ export default function App() {
               <Route path="/proposals" element={<MyProposals />} />
               <Route path="/calls/:callId/submit" element={<NewProposal />} />
               <Route path="/proposals/:id/edit" element={<EditProposal />} />
+              <Route path="/reviews" element={<MyReviews />} />
+              <Route path="/reviews/:id" element={<ReviewForm />} />
             </>
           )}
           <Route path="*" element={<h1>Page not found</h1>} />

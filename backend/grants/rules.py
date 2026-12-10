@@ -91,3 +91,18 @@ def reviewer_problem(
 def check_reviewer_count(active, maximum):
     if active >= maximum:
         raise RuleViolation("enough_reviewers", f"A proposal has at most {maximum} reviewers.", 409)
+
+
+def check_scores(*scores):
+    if any(not 1 <= score <= 10 for score in scores):
+        raise RuleViolation("score_out_of_range", "Each score must be from 1 to 10.")
+
+
+MIN_COMMENT = 50  # also in the assignment_submitted_is_complete constraint
+
+
+def check_comment(comment):
+    if len(comment) < MIN_COMMENT:
+        raise RuleViolation(
+            "comment_too_short", f"The comment needs at least {MIN_COMMENT} characters."
+        )

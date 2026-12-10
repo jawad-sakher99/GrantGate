@@ -4,9 +4,10 @@ from rest_framework.response import Response
 
 from accounts.models import Role, User
 from accounts.permissions import roles
-from grants.models import Call
+from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
+from grants.services import reviews as review_service
 from grants.services import screening, submission
 
 from .serializers import (
@@ -18,6 +19,8 @@ from .serializers import (
     ProposalInput,
     ProposalOutput,
     ReturnInput,
+    ReviewInput,
+    ReviewTask,
 )
 
 
@@ -135,3 +138,23 @@ def assignments(request, pk):
         request.user, pk, validated(AssignInput, request)["reviewer"]
     )
     return Response(AssignmentForOfficer(created).data, status=201)
+
+
+@api_view(["GET"])
+def my_assignments(request):
+    mine = (
+        Assignment.objects.filter(reviewer=request.user, status__in=Assignment.ACTIVE)
+        .select_related("proposal")
+        .order_by("due_date", "id")
+    )
+    return Response(ReviewTask(mine, many=True).data)
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([roles(GET=(Role.RESEARCHER,), PUT=(Role.RESEARCHER,))])
+def review(request, pk):
+    get_object_or_404(Assignment, pk=pk)
+    if request.method == "PUT":
+        data = validated(ReviewInput, request)
+        return Response(ReviewTask(review_service.submit_review(request.user, pk, **data)).data)
+    return Response(ReviewTask(review_service.own_assignment(request.user, pk)).data)

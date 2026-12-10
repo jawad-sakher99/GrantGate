@@ -13,5 +13,7 @@ urlpatterns = [
     path("proposals/<int:pk>/resubmit", views.resubmit),
     path("proposals/<int:pk>/candidates", views.candidates),
     path("proposals/<int:pk>/assignments", views.assignments),
+    path("assignments", views.my_assignments),
+    path("assignments/<int:pk>/review", views.review),
     path("researchers", views.researchers),
 ]

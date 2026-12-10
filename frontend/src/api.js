@@ -11,9 +11,9 @@ export async function getMe() {
 }
 
 // Throws an Error carrying the server's message, which the page shows as it is.
-export async function api(path, body) {
+export async function api(path, body, method = "POST") {
   const options = body && {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
     body: JSON.stringify(body),
   };

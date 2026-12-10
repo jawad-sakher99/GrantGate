@@ -102,3 +102,35 @@ class AssignmentForOfficer(serializers.ModelSerializer):
     class Meta:
         model = Assignment
         fields = ["id", "reviewer", "due_date", "status"]
+
+
+class ReviewInput(serializers.Serializer):
+    merit = serializers.IntegerField()
+    feasibility = serializers.IntegerField()
+    impact = serializers.IntegerField()
+    comment = serializers.CharField(max_length=5000, allow_blank=True)
+
+
+class ReviewTask(serializers.ModelSerializer):
+    """What a reviewer sees: their own work and the proposal, nothing about other reviewers."""
+
+    proposal_title = serializers.CharField(source="proposal.title")
+    abstract = serializers.CharField(source="proposal.abstract")
+    requested_budget = serializers.DecimalField(
+        source="proposal.requested_budget", max_digits=12, decimal_places=2
+    )
+
+    class Meta:
+        model = Assignment
+        fields = [
+            "id",
+            "proposal_title",
+            "abstract",
+            "requested_budget",
+            "due_date",
+            "status",
+            "merit",
+            "feasibility",
+            "impact",
+            "comment",
+        ]
