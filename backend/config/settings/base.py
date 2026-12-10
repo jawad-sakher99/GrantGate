@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "mozilla_django_oidc",
     "accounts",
+    "audit",
     "grants",
 ]
 
