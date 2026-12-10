@@ -8,7 +8,7 @@ from django.db.models import Count, Q
 import audit
 from accounts.models import Role, User
 from grants import clock, rules
-from grants.models import Assignment, Proposal, State
+from grants.models import Assignment, Proposal, State, Status
 from notifications import emails
 
 
@@ -111,4 +111,16 @@ def assign(actor, proposal_pk, reviewer_id):
     audit.record(actor, "assignment.created", assignment, {"proposal": proposal.pk})
     # Only after commit, so a rolled-back assignment never sends a request.
     transaction.on_commit(lambda: emails.review_requested(assignment))
+    return assignment
+
+
+@transaction.atomic
+def cancel_overdue(actor, pk):
+    """Free the place of a reviewer who missed the date, so another can be assigned."""
+    assignment = Assignment.objects.select_for_update().get(pk=pk)
+    if assignment.status != Status.OVERDUE:
+        raise rules.RuleViolation("not_overdue", "Only an overdue review can be cancelled.", 409)
+    assignment.status = Status.CANCELLED
+    assignment.save(update_fields=["status"])
+    audit.record(actor, "assignment.cancelled", assignment)
     return assignment

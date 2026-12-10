@@ -158,3 +158,10 @@ def review(request, pk):
         data = validated(ReviewInput, request)
         return Response(ReviewTask(review_service.submit_review(request.user, pk, **data)).data)
     return Response(ReviewTask(review_service.own_assignment(request.user, pk)).data)
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.OFFICER,))])
+def cancel_assignment(request, pk):
+    get_object_or_404(Assignment, pk=pk)
+    return Response(AssignmentForOfficer(assignment_service.cancel_overdue(request.user, pk)).data)

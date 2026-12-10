@@ -36,8 +36,8 @@ def _save(actor, pk, merit, feasibility, impact, comment):
     assignment = Assignment.objects.select_for_update().get(pk=pk)
     if assignment.status == Status.ASSIGNED and clock.today() > assignment.due_date:
         assignment.status = Status.OVERDUE
-        assignment.overdue_flagged_at = clock.now()
-        assignment.save(update_fields=["status", "overdue_flagged_at"])
+        # overdue_flagged_at stays empty so the hourly job still alerts the officer.
+        assignment.save(update_fields=["status"])
         audit.record(actor, "review.overdue", assignment)
         return False
     if assignment.status == Status.OVERDUE:
