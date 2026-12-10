@@ -8,9 +8,8 @@ from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
 from grants.services import decision as decision_service
-from grants.services import reports
+from grants.services import reports, screening, submission
 from grants.services import reviews as review_service
-from grants.services import screening, submission
 
 from .serializers import (
     AssignInput,
