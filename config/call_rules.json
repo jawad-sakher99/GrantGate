@@ -1,0 +1,9 @@
+{
+  "version": "rules-v1",
+  "min_average": 6,
+  "load_limit": 5,
+  "review_days": 14,
+  "reminder_days_before": 3,
+  "max_coinvestigators": 5,
+  "reviewers_per_proposal": 3
+}

@@ -1,0 +1,108 @@
+{
+  "realm": "grantgate",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "grantgate",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:${WEB_PORT}/*",
+        "http://localhost:${API_PORT}/*"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "officer1",
+      "enabled": true,
+      "email": "officer1@grantgate.test",
+      "emailVerified": true,
+      "firstName": "officer1",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "dean1",
+      "enabled": true,
+      "email": "dean1@grantgate.test",
+      "emailVerified": true,
+      "firstName": "dean1",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@grantgate.test",
+      "emailVerified": true,
+      "firstName": "admin1",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "researcher001",
+      "enabled": true,
+      "email": "researcher001@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher001",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "researcher002",
+      "enabled": true,
+      "email": "researcher002@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher002",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "username": "researcher003",
+      "enabled": true,
+      "email": "researcher003@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher003",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    }
+  ]
+}
