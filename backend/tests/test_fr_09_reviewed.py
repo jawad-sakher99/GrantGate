@@ -18,7 +18,7 @@ def reviewed_by(make_user, officer, open_call):
     screening.accept(officer, proposal.pk)
     reviewers = [make_user(f"r{n}", department="OTHER") for n in range(3)]
     tasks = [assignment.assign(officer, proposal.pk, r.pk) for r in reviewers]
-    return proposal, list(zip(reviewers, tasks))
+    return proposal, list(zip(reviewers, tasks, strict=True))
 
 
 def submit(user, task, merit, feasibility, impact):
@@ -40,7 +40,7 @@ def test_ac_09_1_two_reviews_leave_it_under_review(reviewed_by):
 def test_ac_09_2_third_review_stores_the_average(reviewed_by):
     proposal, pairs = reviewed_by
 
-    for (user, task), scores in zip(pairs, [(5, 6, 6), (6, 6, 6), (6, 6, 6)]):
+    for (user, task), scores in zip(pairs, [(5, 6, 6), (6, 6, 6), (6, 6, 6)], strict=True):
         submit(user, task, *scores)
 
     proposal.refresh_from_db()
