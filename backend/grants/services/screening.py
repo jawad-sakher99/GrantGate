@@ -10,6 +10,8 @@ from .submission import check_fields, set_coinvestigators
 def _locked(pk, target):
     """Lock the proposal, so two screening actions cannot both pass the state check."""
     proposal = Proposal.objects.select_for_update().get(pk=pk)
+    if proposal.call.decided:  # read after the lock, so a decision just made is seen
+        raise rules.RuleViolation("already_decided", "This call has already been decided.", 409)
     rules.check_transition(proposal.state, target)
     return proposal
 

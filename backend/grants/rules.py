@@ -113,3 +113,30 @@ def check_comment(comment):
 def average_score(scores):
     """Mean of all scores, merit, feasibility and impact weighted equally, to 2 decimals."""
     return (Decimal(sum(scores)) / len(scores)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def check_awards(amounts, reviewed, *, min_average, total_fund):
+    """amounts: {id: award}. reviewed: {id: (requested budget, average)}. 0 means declined."""
+    for pk, amount in amounts.items():
+        if pk not in reviewed:
+            raise RuleViolation(
+                "not_reviewed", "Only reviewed proposals of this call can be awarded."
+            )
+        requested, average = reviewed[pk]
+        if amount < 0:
+            raise RuleViolation("negative_award", "An award cannot be negative.")
+        if amount > requested:
+            raise RuleViolation(
+                "award_over_budget",
+                f"An award of {amount} is more than the requested budget of {requested}.",
+            )
+        if amount and average < min_average:
+            raise RuleViolation(
+                "not_eligible", f"An average below {min_average} cannot be awarded."
+            )
+    total = sum(amounts.values())
+    if total > total_fund:
+        raise RuleViolation(
+            "over_fund",
+            f"The awards total {total}, more than the fund of {total_fund}. Nothing was changed.",
+        )

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
 import { api } from "../api.js";
 import Reviewers from "./Reviewers.jsx";
@@ -44,6 +44,11 @@ export default function CallProposals({ me }) {
   return (
     <>
       <h1>{call?.title ?? "Proposals"}</h1>
+      {me.role === "dean" && (
+        <p>
+          <Link to={`/calls/${callId}/decision`}>Decide this call</Link>
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       {proposals?.length === 0 && <p>No proposals yet.</p>}
       {proposals?.map((p) => (
