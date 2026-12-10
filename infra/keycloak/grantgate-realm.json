@@ -21,6 +21,7 @@
   ],
   "users": [
     {
+      "id": "a9932518-6a83-5417-936f-8b32b829df5f",
       "username": "officer1",
       "enabled": true,
       "email": "officer1@grantgate.test",
@@ -35,6 +36,7 @@
       ]
     },
     {
+      "id": "9999b484-5a50-55ef-994a-dd3ac69f3eb0",
       "username": "dean1",
       "enabled": true,
       "email": "dean1@grantgate.test",
@@ -49,6 +51,7 @@
       ]
     },
     {
+      "id": "a3dd3d37-c308-53f1-be31-1c3ed435c5ea",
       "username": "admin1",
       "enabled": true,
       "email": "admin1@grantgate.test",
@@ -63,6 +66,7 @@
       ]
     },
     {
+      "id": "bf958393-880f-5061-bd3a-8305ee1aa7c5",
       "username": "researcher001",
       "enabled": true,
       "email": "researcher001@grantgate.test",
@@ -77,6 +81,7 @@
       ]
     },
     {
+      "id": "1bbb912a-2606-5b40-a165-d42afd23fa0a",
       "username": "researcher002",
       "enabled": true,
       "email": "researcher002@grantgate.test",
@@ -91,6 +96,7 @@
       ]
     },
     {
+      "id": "72b7a77a-97d7-500a-97c6-d4cc986506f0",
       "username": "researcher003",
       "enabled": true,
       "email": "researcher003@grantgate.test",
