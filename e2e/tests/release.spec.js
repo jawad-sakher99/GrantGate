@@ -23,6 +23,7 @@ async function axe(page, screen) {
 test("screens pass axe, the over-award is rejected and the PI sees no reviewer", async ({
   browser,
 }, info) => {
+  test.slow(); // six sign-ins and a scan of every screen
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/");
   await axe(visitor, "Sign-in page");

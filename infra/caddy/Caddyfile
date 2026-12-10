@@ -1,0 +1,28 @@
+# SITE_ADDRESS is the public host name. TLS is "internal" (a local certificate) or an
+# e-mail address, which makes Caddy get a public certificate.
+{$SITE_ADDRESS:localhost} {
+	tls {$TLS:internal}
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		# form-action covers the redirect to the identity provider when signing out
+		Content-Security-Policy "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' {$OIDC_ORIGIN}"
+		-Server
+	}
+
+	@api path /api/* /oidc/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
