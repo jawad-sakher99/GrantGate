@@ -8,6 +8,7 @@ from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
 from grants.services import decision as decision_service
+from grants.services import reports
 from grants.services import reviews as review_service
 from grants.services import screening, submission
 
@@ -185,3 +186,9 @@ def proposal_reviews(request, pk):
     proposal = get_object_or_404(visible(request), pk=pk)
     reviews = review_service.reviews_for_pi(request.user, proposal)
     return Response(PiReviewOutput(reviews, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([roles(GET=(Role.OFFICER, Role.DEAN))])
+def call_report(request, pk):
+    return Response(reports.call_report(get_object_or_404(Call, pk=pk)))

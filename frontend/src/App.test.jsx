@@ -26,7 +26,11 @@ test("shows the sign-in link without a session", async () => {
 
 test("shows the role and department of the signed-in user", async () => {
   const me = { full_name: "Officer1", role: "officer", department: { name: "Department 01" } };
-  vi.stubGlobal("fetch", async () => ({ status: 200, ok: true, json: async () => me }));
+  vi.stubGlobal("fetch", async (url) => ({
+    status: 200,
+    ok: true,
+    json: async () => (url === "/api/me" ? me : []),
+  }));
   renderApp();
   expect(await screen.findByText(/officer · Department 01/)).toBeTruthy();
 });

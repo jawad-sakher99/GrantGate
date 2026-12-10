@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { api } from "../api.js";
 import { useLoad } from "../useLoad.js";
+import Report from "./Report.jsx";
 
 function OpenCallForm({ onOpened }) {
   const [error, setError] = useState("");
@@ -88,6 +89,13 @@ export default function Calls({ me }) {
           </tbody>
         </table>
       )}
+      {(me.role === "officer" || me.role === "dean") &&
+        calls?.map((call) => (
+          <section key={call.id}>
+            <h2>{call.title}: summary</h2>
+            <Report callId={call.id} />
+          </section>
+        ))}
       {me.role === "officer" && <OpenCallForm onOpened={reload} />}
     </>
   );
