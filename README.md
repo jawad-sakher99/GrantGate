@@ -33,5 +33,11 @@ docker compose exec web npm test
 docker compose exec web npm run lint
 ```
 
+End-to-end tests run on the machine itself (Node 22), with the stack up and seeded:
+
+```bash
+cd e2e && npm ci && npx playwright install chromium firefox webkit && npx playwright test
+```
+
 The realm file is imported only when the Keycloak container is created. After changing it or the
 related `.env` values, run `docker compose up -d --force-recreate oidc`.
