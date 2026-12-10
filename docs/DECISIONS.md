@@ -45,6 +45,14 @@ The research officer may remove an overdue assignment and assign another reviewe
 full new review period. Without this, one missed review would block the proposal, and with it
 the decision of the whole call. The same reviewer cannot be assigned to that proposal again.
 
+## Decision and review behaviour
+
+- The suggested awards go down the ranking and skip a proposal that no longer fits, so a
+  smaller one further down may still be funded.
+- The dean may replace any suggested amount; 0 declines.
+- Importing departments does not change assignments that already exist.
+- Review is single-blind: an assigned reviewer can see who wrote the proposal.
+
 ## ADR-11: No hosting target yet
 
 The production stack is built and tested locally (HTTPS through Caddy, gunicorn, nightly

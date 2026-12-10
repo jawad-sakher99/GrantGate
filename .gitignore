@@ -9,3 +9,4 @@ __pycache__
 htmlcov
 test-results
 playwright-report
+zap-report

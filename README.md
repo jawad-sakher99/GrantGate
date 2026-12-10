@@ -2,6 +2,9 @@
 
 Runs a university's internal research-grant call, from proposal submission to award.
 
+**New here? Read the [project guide](docs/GUIDE.md).** Also: [demo script](docs/demo.md),
+[runbook](docs/runbook.md), [release notes](docs/release-notes-v1.0.0.md).
+
 ## Run it
 
 Requires Docker Desktop. All commands run in a terminal at the repository root.

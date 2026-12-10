@@ -1,0 +1,85 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.20, settings: config.settings.dev (from env)
+rootdir: /app/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: django-4.14.0, cov-7.1.0, platformdirs-4.14.10
+collected 239 items
+
+tests/test_access.py ................................................... [ 21%]
+...........................                                              [ 32%]
+tests/test_attachment.py ......                                          [ 35%]
+tests/test_fr_01_roles.py .                                              [ 35%]
+tests/test_fr_02_calls.py .......                                        [ 38%]
+tests/test_fr_03_submission.py ..........                                [ 42%]
+tests/test_fr_04_screening.py .......................................... [ 60%]
+...................                                                      [ 68%]
+tests/test_fr_05_assignment.py ...........                               [ 72%]
+tests/test_fr_07_reviews.py .............                                [ 78%]
+tests/test_fr_08_reminders.py .....                                      [ 80%]
+tests/test_fr_09_reviewed.py .....                                       [ 82%]
+tests/test_fr_10_decision.py ..........                                  [ 86%]
+tests/test_fr_11_anonymity.py .....                                      [ 88%]
+tests/test_fr_12_report.py ..                                            [ 89%]
+tests/test_fr_14_request_email.py ...                                    [ 90%]
+tests/test_fr_16_audit.py .                                              [ 91%]
+tests/test_fr_17_import.py ...                                           [ 92%]
+tests/test_phase0.py .............                                       [ 97%]
+tests/test_seed.py ..                                                    [ 98%]
+tests/test_fr_05_assignment.py .                                         [ 99%]
+tests/test_fr_09_reviewed.py .                                           [ 99%]
+tests/test_fr_10_decision.py .                                           [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                               Stmts   Miss  Cover
+----------------------------------------------------------------------
+accounts/__init__.py                                   0      0   100%
+accounts/apps.py                                       3      0   100%
+accounts/auth.py                                      41      1    98%
+accounts/models.py                                    31      2    94%
+accounts/permissions.py                                9      0   100%
+accounts/views.py                                      9      0   100%
+audit/__init__.py                                      3      0   100%
+audit/apps.py                                          3      0   100%
+audit/models.py                                       11      1    91%
+config/__init__.py                                     0      0   100%
+config/errors.py                                      17      1    94%
+config/settings/__init__.py                            0      0   100%
+config/settings/base.py                               48      0   100%
+config/settings/dev.py                                 2      0   100%
+config/urls.py                                         3      0   100%
+grants/__init__.py                                     0      0   100%
+grants/api/__init__.py                                 0      0   100%
+grants/api/serializers.py                             79      2    97%
+grants/api/urls.py                                     3      0   100%
+grants/api/views.py                                  136      3    98%
+grants/apps.py                                         3      0   100%
+grants/clock.py                                       16      0   100%
+grants/config.py                                       4      0   100%
+grants/management/__init__.py                          0      0   100%
+grants/management/commands/__init__.py                 0      0   100%
+grants/management/commands/export_realm.py            15      1    93%
+grants/management/commands/import_departments.py      12      0   100%
+grants/management/commands/run_reminders.py           24      6    75%
+grants/management/commands/seed.py                    14      0   100%
+grants/models.py                                     104      5    95%
+grants/rules.py                                       81      1    99%
+grants/seed_data.py                                  125      0   100%
+grants/services/__init__.py                            0      0   100%
+grants/services/assignment.py                         53      0   100%
+grants/services/calls.py                              12      0   100%
+grants/services/decision.py                           51      0   100%
+grants/services/imports.py                            49      1    98%
+grants/services/reminders.py                          41      2    95%
+grants/services/reports.py                            12      0   100%
+grants/services/reviews.py                            55      0   100%
+grants/services/screening.py                          42      0   100%
+grants/services/submission.py                         56      1    98%
+notifications/__init__.py                              0      0   100%
+notifications/emails.py                               23      0   100%
+----------------------------------------------------------------------
+TOTAL                                               1190     27    98%
+============================= 239 passed in 41.54s =============================
