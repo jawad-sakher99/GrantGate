@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Length
+from django.db.models.lookups import GreaterThanOrEqual
 
 
 class Call(models.Model):
@@ -105,3 +107,72 @@ class CoInvestigator(models.Model):
 
     def __str__(self):
         return f"{self.user} on {self.proposal}"
+
+
+class Status(models.TextChoices):
+    ASSIGNED = "assigned"
+    SUBMITTED = "submitted"
+    OVERDUE = "overdue"
+    DECLINED = "declined"
+    CANCELLED = "cancelled"
+
+
+def _score_ok(field):
+    return models.Q(**{f"{field}__isnull": True}) | models.Q(**{f"{field}__range": (1, 10)})
+
+
+class Assignment(models.Model):
+    ACTIVE = (Status.ASSIGNED, Status.SUBMITTED, Status.OVERDUE)
+
+    proposal = models.ForeignKey(Proposal, on_delete=models.PROTECT, related_name="assignments")
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    # Copied so the database can check the conflict rules (ADR-03). A trigger keeps them true.
+    pi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    pi_department = models.ForeignKey(
+        "accounts.Department", on_delete=models.PROTECT, related_name="+"
+    )
+    reviewer_department = models.ForeignKey(
+        "accounts.Department", on_delete=models.PROTECT, related_name="+"
+    )
+    assigned_at = models.DateTimeField()
+    due_date = models.DateField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.ASSIGNED)
+    merit = models.PositiveSmallIntegerField(null=True, blank=True)
+    feasibility = models.PositiveSmallIntegerField(null=True, blank=True)
+    impact = models.PositiveSmallIntegerField(null=True, blank=True)
+    comment = models.TextField(blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    overdue_flagged_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["proposal", "reviewer"], name="reviewer_once"),
+            models.CheckConstraint(
+                condition=~models.Q(reviewer=models.F("pi")), name="assignment_reviewer_not_pi"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(reviewer_department=models.F("pi_department")),
+                name="assignment_other_department",
+            ),
+            models.CheckConstraint(condition=_score_ok("merit"), name="assignment_merit_range"),
+            models.CheckConstraint(
+                condition=_score_ok("feasibility"), name="assignment_feasibility_range"
+            ),
+            models.CheckConstraint(condition=_score_ok("impact"), name="assignment_impact_range"),
+            models.CheckConstraint(
+                condition=~models.Q(status=Status.SUBMITTED)
+                | models.Q(
+                    GreaterThanOrEqual(Length("comment"), 50),
+                    merit__isnull=False,
+                    feasibility__isnull=False,
+                    impact__isnull=False,
+                ),
+                name="assignment_submitted_is_complete",
+            ),
+        ]
+
+    def __str__(self):
+        return f"assignment {self.pk} on proposal {self.proposal_id}"

@@ -4,7 +4,7 @@ from django.db.models import Q
 import audit
 from accounts.models import Role, User
 from grants import clock, rules
-from grants.models import CoInvestigator, Proposal
+from grants.models import Assignment, CoInvestigator, Proposal
 
 
 def visible_proposals(user):
@@ -14,7 +14,10 @@ def visible_proposals(user):
         return proposals
     if user.role == Role.RESEARCHER:
         mine = CoInvestigator.objects.filter(user=user).values("proposal")
-        return proposals.filter(Q(pi=user) | Q(pk__in=mine))
+        reviewing = Assignment.objects.filter(reviewer=user, status__in=Assignment.ACTIVE).values(
+            "proposal"
+        )
+        return proposals.filter(Q(pi=user) | Q(pk__in=mine) | Q(pk__in=reviewing))
     return proposals.none()
 
 

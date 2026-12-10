@@ -5,12 +5,15 @@ import { useLoad } from "../useLoad.js";
 export default function MyProposals() {
   const [proposals, error] = useLoad("proposals");
 
+  // Proposals the user only reviews are listed under My reviews, not here.
+  const team = proposals?.filter((p) => p.is_mine || p.is_coinvestigator);
+
   return (
     <>
       <h1>My proposals</h1>
       {error && <p role="alert">{error}</p>}
-      {proposals?.length === 0 && <p>No proposals yet.</p>}
-      {proposals?.map((p) => (
+      {team?.length === 0 && <p>No proposals yet.</p>}
+      {team?.map((p) => (
         <article key={p.id}>
           <h2>{p.title}</h2>
           <p>
