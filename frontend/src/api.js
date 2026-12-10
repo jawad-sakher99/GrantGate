@@ -9,3 +9,16 @@ export async function getMe() {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
+
+// Throws an Error carrying the server's message, which the page shows as it is.
+export async function api(path, body) {
+  const options = body && {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
+    body: JSON.stringify(body),
+  };
+  const response = await fetch(`/api/${path}`, options);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.message ?? `Request failed (HTTP ${response.status}).`);
+  return data;
+}

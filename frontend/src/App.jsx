@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router";
 
 import { csrfToken, getMe } from "./api.js";
+import Calls from "./pages/Calls.jsx";
 
 export default function App() {
   const [me, setMe] = useState(undefined); // undefined while loading
@@ -39,7 +40,7 @@ export default function App() {
       </header>
       <main>
         <Routes>
-          <Route path="/" element={<h1>Welcome, {me.full_name}</h1>} />
+          <Route path="/" element={<Calls me={me} />} />
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>

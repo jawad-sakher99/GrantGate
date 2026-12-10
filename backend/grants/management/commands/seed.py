@@ -1,9 +1,14 @@
 """Load invented development data. Safe to run again."""
 
+from datetime import timedelta
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import Department, Role, User
+from grants import clock
+from grants.models import Call
+from grants.services import calls
 
 # (name, role, department number); the same accounts exist in the Keycloak realm.
 USERS = [
@@ -36,4 +41,12 @@ class Command(BaseCommand):
                     role=role,
                     department=departments.get(number),
                 )
+        if not Call.objects.exists():
+            calls.open_call(
+                User.objects.get(email="officer1@grantgate.test"),
+                title="Seed research call",
+                deadline=clock.today() + timedelta(days=30),
+                budget_cap=10000,
+                total_fund=50000,
+            )
         self.stdout.write(f"Seeded {len(departments)} departments, {len(USERS)} users.")

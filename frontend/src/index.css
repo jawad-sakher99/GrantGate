@@ -23,3 +23,43 @@ main {
   outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+fieldset label {
+  flex-direction: row;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  padding: 0.35rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 0.4rem;
+  text-align: left;
+}
+
+[role="alert"] {
+  color: #b00020;
+}
