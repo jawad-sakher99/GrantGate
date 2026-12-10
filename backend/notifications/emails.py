@@ -24,3 +24,20 @@ def review_requested(assignment):
         f'You have been asked to review the proposal "{assignment.proposal.title}".\n'
         f"Please submit your review by {assignment.due_date}.",
     )
+
+
+def review_reminder(assignment):
+    return send(
+        assignment.reviewer.email,
+        "Review reminder: " + assignment.proposal.title,
+        f'Your review of "{assignment.proposal.title}" is due on {assignment.due_date}.',
+    )
+
+
+def review_overdue(assignment, officer_email):
+    return send(
+        officer_email,
+        "Overdue review: " + assignment.proposal.title,
+        f'The review of "{assignment.proposal.title}" by {assignment.reviewer.full_name} '
+        f"was due on {assignment.due_date} and has not been submitted.",
+    )

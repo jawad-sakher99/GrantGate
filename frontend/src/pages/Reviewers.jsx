@@ -8,9 +8,9 @@ function Panel({ proposal }) {
   const [data, loadError, reload] = useLoad(`proposals/${proposal.id}/candidates`);
   const [error, setError] = useState("");
 
-  async function assign(reviewer) {
+  async function act(path, body) {
     try {
-      await api(`proposals/${proposal.id}/assignments`, { reviewer });
+      await api(path, body);
       setError("");
       reload();
     } catch (failure) {
@@ -29,7 +29,12 @@ function Panel({ proposal }) {
       <ul>
         {data.assignments.map((a) => (
           <li key={a.id}>
-            {a.reviewer} · due {a.due_date} · {a.status}
+            {a.reviewer} · due {a.due_date} · {a.status}{" "}
+            {a.status === "overdue" && (
+              <button type="button" onClick={() => act(`assignments/${a.id}/cancel`, {})}>
+                Remove {a.reviewer} so another can be assigned
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -54,7 +59,10 @@ function Panel({ proposal }) {
               </td>
               <td>
                 {c.eligible ? (
-                  <button type="button" onClick={() => assign(c.id)}>
+                  <button
+                    type="button"
+                    onClick={() => act(`proposals/${proposal.id}/assignments`, { reviewer: c.id })}
+                  >
                     Assign {c.full_name}
                   </button>
                 ) : (

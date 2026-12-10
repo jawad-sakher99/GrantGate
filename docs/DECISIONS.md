@@ -37,3 +37,9 @@ administrator and researcher test users. The fixed-user fallback is not needed.
   "ready to decide" call, because only a decision can produce them.
 - Three scores of 1 to 10 from three reviewers cannot average exactly 5.9; the closest case,
   5.89, is seeded next to an exact 6.0.
+
+## Overdue reviews
+
+The research officer may remove an overdue assignment and assign another reviewer, who gets a
+full new review period. Without this, one missed review would block the proposal, and with it
+the decision of the whole call. The same reviewer cannot be assigned to that proposal again.
