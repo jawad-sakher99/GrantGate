@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { api } from "../api.js";
 import { useLoad } from "../useLoad.js";
@@ -65,7 +66,15 @@ export default function Calls({ me }) {
           <tbody>
             {calls.map((call) => (
               <tr key={call.id}>
-                <td>{call.title}</td>
+                <td>
+                  {call.title}
+                  {me.role === "researcher" && call.is_open && (
+                    <>
+                      {" "}
+                      <Link to={`/calls/${call.id}/submit`}>Submit a proposal</Link>
+                    </>
+                  )}
+                </td>
                 <td>{call.deadline}</td>
                 <td>{call.budget_cap}</td>
                 <td>{call.total_fund}</td>

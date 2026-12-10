@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router";
+import { Link, Route, Routes } from "react-router";
 
 import { csrfToken, getMe } from "./api.js";
 import Calls from "./pages/Calls.jsx";
+import MyProposals from "./pages/MyProposals.jsx";
+import { NewProposal } from "./pages/ProposalForm.jsx";
 
 export default function App() {
   const [me, setMe] = useState(undefined); // undefined while loading
@@ -29,6 +31,10 @@ export default function App() {
     <>
       <header>
         <strong>GrantGate</strong>
+        <nav>
+          <Link to="/">Calls</Link>
+          {me.role === "researcher" && <Link to="/proposals">My proposals</Link>}
+        </nav>
         <span>
           {me.full_name} · {me.role}
           {me.department && ` · ${me.department.name}`}
@@ -41,6 +47,12 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Calls me={me} />} />
+          {me.role === "researcher" && (
+            <>
+              <Route path="/proposals" element={<MyProposals />} />
+              <Route path="/calls/:callId/submit" element={<NewProposal />} />
+            </>
+          )}
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
