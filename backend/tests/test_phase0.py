@@ -17,8 +17,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def seeded():
-    call_command("seed")
-    call_command("seed")  # running twice must change nothing
+    call_command("seed", accounts_only=True)
+    call_command("seed", accounts_only=True)  # running twice must change nothing
     return User.objects.get(email="researcher001@grantgate.test")
 
 
