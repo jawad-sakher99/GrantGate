@@ -20,6 +20,12 @@ export default function MyProposals() {
             {p.call_title} · {p.requested_budget} · {p.state.replace("_", " ")}
             {!p.is_mine && ` · PI: ${p.pi.full_name}`}
           </p>
+          {p.awarded_amount && <p>Awarded {p.awarded_amount}</p>}
+          {p.is_mine && (p.state === "awarded" || p.state === "declined") && (
+            <p>
+              <Link to={`/proposals/${p.id}/reviews`}>Read the reviews</Link>
+            </p>
+          )}
           {p.state === "returned" && (
             <p>
               Returned: {p.return_reason}{" "}
