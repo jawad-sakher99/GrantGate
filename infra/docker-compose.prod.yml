@@ -25,10 +25,23 @@ services:
   oidc:
     restart: unless-stopped
 
+  # The dev containers run as root, so files they uploaded would be closed to the "app" user.
+  media-owner:
+    <<: *prod-api
+    environment: *prod-env
+    user: root
+    command: chown -R app /app/media
+    restart: "no"
+
   api:
     <<: *prod-api
     environment: *prod-env
     ports: !reset []
+    depends_on:
+      db:
+        condition: service_healthy
+      media-owner:
+        condition: service_completed_successfully
     # The log format leaves out query strings, which carry sign-in codes.
     command: >-
       sh -c "python manage.py migrate && exec gunicorn config.wsgi --bind 0.0.0.0:8000
