@@ -4,7 +4,7 @@ from django.db import transaction
 
 import audit
 from grants import clock, rules
-from grants.models import Assignment, Status
+from grants.models import Assignment, Proposal, State, Status
 
 
 class NotYourAssignment(rules.RuleViolation):
@@ -31,6 +31,8 @@ def submit_review(actor, pk, *, merit, feasibility, impact, comment):
 @transaction.atomic
 def _save(actor, pk, merit, feasibility, impact, comment):
     """False when the review is late; the assignment is then marked overdue."""
+    # Lock the proposal first, so two last reviews cannot both miss the third.
+    proposal = Proposal.objects.select_for_update().get(assignments=pk)
     assignment = Assignment.objects.select_for_update().get(pk=pk)
     if assignment.status == Status.ASSIGNED and clock.today() > assignment.due_date:
         assignment.status = Status.OVERDUE
@@ -53,4 +55,18 @@ def _save(actor, pk, merit, feasibility, impact, comment):
         update_fields=["merit", "feasibility", "impact", "comment", "status", "submitted_at"]
     )
     audit.record(actor, "review.submitted", assignment)
+    _mark_reviewed_if_complete(actor, proposal)
     return True
+
+
+def _mark_reviewed_if_complete(actor, proposal):
+    done = list(proposal.assignments.filter(status=Status.SUBMITTED))
+    if len(done) < proposal.call.reviewers_per_proposal:
+        return
+    rules.check_transition(proposal.state, State.REVIEWED)
+    proposal.state = State.REVIEWED
+    proposal.average = rules.average_score(
+        [score for a in done for score in (a.merit, a.feasibility, a.impact)]
+    )
+    proposal.save(update_fields=["state", "average"])
+    audit.record(actor, "proposal.reviewed", proposal, {"average": str(proposal.average)})
