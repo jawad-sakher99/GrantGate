@@ -1,5 +1,7 @@
 """Pure rule checks: values in, RuleViolation out. No database access."""
 
+from decimal import ROUND_HALF_UP, Decimal
+
 
 class RuleViolation(Exception):
     def __init__(self, code, message, status=400):
@@ -106,3 +108,8 @@ def check_comment(comment):
         raise RuleViolation(
             "comment_too_short", f"The comment needs at least {MIN_COMMENT} characters."
         )
+
+
+def average_score(scores):
+    """Mean of all scores, merit, feasibility and impact weighted equally, to 2 decimals."""
+    return (Decimal(sum(scores)) / len(scores)).quantize(Decimal("0.01"), ROUND_HALF_UP)
