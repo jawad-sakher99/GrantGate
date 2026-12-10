@@ -74,7 +74,8 @@ services:
   scheduler:
     <<: *api
     container_name: grantgate-scheduler
-    command: python manage.py run_reminders
+    # Wait for the api container to apply the migrations before the first run.
+    command: sh -c "until python manage.py migrate --check >/dev/null 2>&1; do sleep 2; done; exec python manage.py run_reminders"
     depends_on:
       db:
         condition: service_healthy
