@@ -8,7 +8,7 @@ def roles(**by_method):
         def has_permission(self, request, view):
             if not super().has_permission(request, view):
                 return False
-            allowed = by_method.get("GET" if request.method == "HEAD" else request.method)
+            allowed = by_method.get(request.method)
             return allowed is None or request.user.role in allowed
 
     return HasRole
