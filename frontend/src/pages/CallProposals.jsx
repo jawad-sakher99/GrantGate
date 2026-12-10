@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { api } from "../api.js";
+import Report from "./Report.jsx";
 import Reviewers from "./Reviewers.jsx";
 import { useLoad } from "../useLoad.js";
 
@@ -50,6 +51,7 @@ export default function CallProposals({ me }) {
         </p>
       )}
       {error && <p role="alert">{error}</p>}
+      <Report callId={callId} />
       {proposals?.length === 0 && <p>No proposals yet.</p>}
       {proposals?.map((p) => (
         <article key={p.id}>
