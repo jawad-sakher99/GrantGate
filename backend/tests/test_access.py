@@ -17,6 +17,9 @@ ENDPOINTS = [
     ("post", "/api/calls/1/proposals", {Role.RESEARCHER}),
     ("get", "/api/proposals", None),
     ("get", "/api/proposals/1", None),
+    ("post", "/api/proposals/1/accept", {Role.OFFICER}),
+    ("post", "/api/proposals/1/return", {Role.OFFICER}),
+    ("post", "/api/proposals/1/resubmit", {Role.RESEARCHER}),
     ("get", "/api/researchers", {Role.RESEARCHER}),
 ]
 
@@ -44,5 +47,5 @@ def test_every_api_route_is_listed_above():
             elif route.startswith("api/"):
                 yield "/" + route
 
-    listed = {url.replace("/1", "/<int:pk>") for _, url, _ in ENDPOINTS}
+    listed = {url.replace("/1", "/<int:pk>", 1) for _, url, _ in ENDPOINTS}
     assert set(routes(get_resolver().url_patterns)) == listed

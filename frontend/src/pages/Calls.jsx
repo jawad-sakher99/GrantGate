@@ -67,7 +67,11 @@ export default function Calls({ me }) {
             {calls.map((call) => (
               <tr key={call.id}>
                 <td>
-                  {call.title}
+                  {me.role === "officer" || me.role === "dean" ? (
+                    <Link to={`/calls/${call.id}`}>{call.title}</Link>
+                  ) : (
+                    call.title
+                  )}
                   {me.role === "researcher" && call.is_open && (
                     <>
                       {" "}

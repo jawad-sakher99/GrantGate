@@ -8,5 +8,8 @@ urlpatterns = [
     path("calls/<int:pk>/proposals", views.call_proposals),
     path("proposals", views.proposals),
     path("proposals/<int:pk>", views.proposal_detail),
+    path("proposals/<int:pk>/accept", views.accept),
+    path("proposals/<int:pk>/return", views.send_back),
+    path("proposals/<int:pk>/resubmit", views.resubmit),
     path("researchers", views.researchers),
 ]

@@ -88,3 +88,33 @@ export function NewProposal() {
     </>
   );
 }
+
+function Resubmit({ proposal }) {
+  const [call, callError] = useLoad(`calls/${proposal.call}`);
+  const [researchers, listError] = useLoad("researchers");
+  const error = callError || listError;
+
+  return (
+    <>
+      <h1>Resubmit a proposal</h1>
+      <p>Returned: {proposal.return_reason}</p>
+      {error && <p role="alert">{error}</p>}
+      {call && researchers && (
+        <Fields
+          call={call}
+          researchers={researchers}
+          proposal={proposal}
+          path={`proposals/${proposal.id}/resubmit`}
+        />
+      )}
+    </>
+  );
+}
+
+export function EditProposal() {
+  const { id } = useParams();
+  const [proposal, error] = useLoad(`proposals/${id}`);
+
+  if (error) return <p role="alert">{error}</p>;
+  return proposal ? <Resubmit proposal={proposal} /> : <p>Loading…</p>;
+}
