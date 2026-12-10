@@ -4,7 +4,7 @@ from django.db import transaction
 
 import audit
 from grants import clock, rules
-from grants.models import Assignment, Proposal, State, Status
+from grants.models import Assignment, PiReview, Proposal, State, Status
 
 
 class NotYourAssignment(rules.RuleViolation):
@@ -70,3 +70,14 @@ def _mark_reviewed_if_complete(actor, proposal):
     )
     proposal.save(update_fields=["state", "average"])
     audit.record(actor, "proposal.reviewed", proposal, {"average": str(proposal.average)})
+
+
+def reviews_for_pi(actor, proposal):
+    """Scores and comments only, and only after the decision (FR-11, ADR-05)."""
+    if proposal.pi_id != actor.pk:
+        raise rules.RuleViolation("not_the_pi", "Only the PI can read the reviews.", 403)
+    if not proposal.call.decided:
+        raise rules.RuleViolation(
+            "not_decided", "Reviews can be read after the call is decided.", 409
+        )
+    return PiReview.objects.filter(proposal_id=proposal.pk).order_by("review_number")

@@ -176,3 +176,22 @@ class Assignment(models.Model):
 
     def __str__(self):
         return f"assignment {self.pk} on proposal {self.proposal_id}"
+
+
+class PiReview(models.Model):
+    """What a PI may read: the database view pi_review_view, which has no reviewer columns."""
+
+    pk = models.CompositePrimaryKey("proposal_id", "review_number")
+    proposal_id = models.BigIntegerField()
+    review_number = models.IntegerField()
+    merit = models.PositiveSmallIntegerField()
+    feasibility = models.PositiveSmallIntegerField()
+    impact = models.PositiveSmallIntegerField()
+    comment = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = "pi_review_view"
+
+    def __str__(self):
+        return f"review {self.review_number} of proposal {self.proposal_id}"

@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from grants import clock
-from grants.models import Assignment, Call, Proposal
+from grants.models import Assignment, Call, PiReview, Proposal
 
 
 class CallInput(serializers.Serializer):
@@ -148,3 +148,11 @@ class DecisionInput(serializers.Serializer):
             return {int(key): amount for key, amount in awards.items()}
         except ValueError as error:
             raise serializers.ValidationError("Keys must be proposal ids.") from error
+
+
+class PiReviewOutput(serializers.ModelSerializer):
+    """Exactly these five fields (AC-11.3)."""
+
+    class Meta:
+        model = PiReview
+        fields = ["review_number", "merit", "feasibility", "impact", "comment"]

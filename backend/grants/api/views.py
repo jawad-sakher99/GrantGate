@@ -18,6 +18,7 @@ from .serializers import (
     CallOutput,
     DecisionInput,
     PersonOutput,
+    PiReviewOutput,
     ProposalInput,
     ProposalOutput,
     ReturnInput,
@@ -176,3 +177,11 @@ def decide(request, pk):
     if request.method == "POST":
         decision_service.decide(request.user, pk, validated(DecisionInput, request).get("awards"))
     return Response(decision_service.preview(Call.objects.get(pk=pk)))
+
+
+@api_view(["GET"])
+@permission_classes([roles(GET=(Role.RESEARCHER,))])
+def proposal_reviews(request, pk):
+    proposal = get_object_or_404(visible(request), pk=pk)
+    reviews = review_service.reviews_for_pi(request.user, proposal)
+    return Response(PiReviewOutput(reviews, many=True).data)

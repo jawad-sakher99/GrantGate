@@ -6,6 +6,7 @@ import CallProposals from "./pages/CallProposals.jsx";
 import Calls from "./pages/Calls.jsx";
 import Decision from "./pages/Decision.jsx";
 import MyProposals from "./pages/MyProposals.jsx";
+import PiReviews from "./pages/PiReviews.jsx";
 import { EditProposal, NewProposal } from "./pages/ProposalForm.jsx";
 import { MyReviews, ReviewForm } from "./pages/Reviews.jsx";
 
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/proposals" element={<MyProposals />} />
               <Route path="/calls/:callId/submit" element={<NewProposal />} />
               <Route path="/proposals/:id/edit" element={<EditProposal />} />
+              <Route path="/proposals/:id/reviews" element={<PiReviews />} />
               <Route path="/reviews" element={<MyReviews />} />
               <Route path="/reviews/:id" element={<ReviewForm />} />
             </>
