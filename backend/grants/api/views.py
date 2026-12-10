@@ -8,7 +8,7 @@ from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
 from grants.services import decision as decision_service
-from grants.services import reports, screening, submission
+from grants.services import imports, reports, screening, submission
 from grants.services import reviews as review_service
 
 from .serializers import (
@@ -17,6 +17,7 @@ from .serializers import (
     CallInput,
     CallOutput,
     DecisionInput,
+    ImportInput,
     PersonOutput,
     PiReviewOutput,
     ProposalInput,
@@ -191,3 +192,10 @@ def proposal_reviews(request, pk):
 @permission_classes([roles(GET=(Role.OFFICER, Role.DEAN))])
 def call_report(request, pk):
     return Response(reports.call_report(get_object_or_404(Call, pk=pk)))
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.ADMIN,))])
+def import_departments(request):
+    text = validated(ImportInput, request)["csv"]
+    return Response(imports.import_departments(request.user, text))

@@ -156,3 +156,7 @@ class PiReviewOutput(serializers.ModelSerializer):
     class Meta:
         model = PiReview
         fields = ["review_number", "merit", "feasibility", "impact", "comment"]
+
+
+class ImportInput(serializers.Serializer):
+    csv = serializers.CharField(max_length=1_000_000, trim_whitespace=False)

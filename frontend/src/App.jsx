@@ -3,6 +3,7 @@ import { Link, Route, Routes } from "react-router";
 
 import { csrfToken, getMe } from "./api.js";
 import CallProposals from "./pages/CallProposals.jsx";
+import Departments from "./pages/Departments.jsx";
 import Calls from "./pages/Calls.jsx";
 import Decision from "./pages/Decision.jsx";
 import MyProposals from "./pages/MyProposals.jsx";
@@ -43,6 +44,7 @@ export default function App() {
               <Link to="/reviews">My reviews</Link>
             </>
           )}
+          {me.role === "admin" && <Link to="/departments">Departments</Link>}
         </nav>
         <span>
           {me.full_name} · {me.role}
@@ -56,6 +58,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Calls me={me} />} />
+          {me.role === "admin" && <Route path="/departments" element={<Departments />} />}
           {me.role === "dean" && <Route path="/calls/:callId/decision" element={<Decision />} />}
           {(me.role === "officer" || me.role === "dean") && (
             <Route path="/calls/:callId" element={<CallProposals me={me} />} />
