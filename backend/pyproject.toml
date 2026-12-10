@@ -13,5 +13,5 @@ DJANGO_SETTINGS_MODULE = "config.settings.dev"
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source = ["accounts", "audit", "grants", "config"]
+source = ["accounts", "audit", "grants", "notifications", "config"]
 omit = ["*/migrations/*", "config/wsgi.py", "config/settings/prod.py"]
