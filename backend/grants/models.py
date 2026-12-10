@@ -43,3 +43,65 @@ class Call(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class State(models.TextChoices):
+    SUBMITTED = "submitted"
+    RETURNED = "returned"
+    UNDER_REVIEW = "under_review"
+    REVIEWED = "reviewed"
+    AWARDED = "awarded"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
+
+
+class Proposal(models.Model):
+    call = models.ForeignKey(Call, on_delete=models.PROTECT, related_name="proposals")
+    pi = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="proposals"
+    )
+    # The PI's department at submission, so a later transfer does not change the conflict rule.
+    pi_department = models.ForeignKey(
+        "accounts.Department", on_delete=models.PROTECT, related_name="+"
+    )
+    title = models.CharField(max_length=300)
+    abstract = models.TextField()
+    requested_budget = models.DecimalField(max_digits=12, decimal_places=2)
+    state = models.CharField(max_length=20, choices=State, default=State.SUBMITTED)
+    return_reason = models.TextField(blank=True)
+    average = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    awarded_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    submitted_at = models.DateTimeField()
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["call", "pi"], name="one_proposal_per_pi_per_call"),
+            models.CheckConstraint(
+                condition=models.Q(requested_budget__gt=0), name="proposal_budget_positive"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(awarded_amount__isnull=True)
+                | models.Q(awarded_amount__lte=models.F("requested_budget")),
+                name="proposal_award_within_budget",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(state__in=State.values), name="proposal_state_valid"
+            ),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class CoInvestigator(models.Model):
+    proposal = models.ForeignKey(Proposal, on_delete=models.CASCADE, related_name="coinvestigators")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["proposal", "user"], name="coinvestigator_once")
+        ]
+
+    def __str__(self):
+        return f"{self.user} on {self.proposal}"

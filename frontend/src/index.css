@@ -63,3 +63,8 @@ td {
 [role="alert"] {
   color: #b00020;
 }
+
+nav {
+  display: flex;
+  gap: 1rem;
+}

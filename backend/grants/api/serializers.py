@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from grants import clock
-from grants.models import Call
+from grants.models import Call, Proposal
 
 
 class CallInput(serializers.Serializer):
@@ -33,3 +33,48 @@ class CallOutput(serializers.ModelSerializer):
 
     def get_is_open(self, call):
         return not call.decided and clock.today() <= call.deadline
+
+
+class ProposalInput(serializers.Serializer):
+    title = serializers.CharField(max_length=300)
+    abstract = serializers.CharField(max_length=5000)
+    requested_budget = serializers.DecimalField(max_digits=12, decimal_places=2)
+    coinvestigators = serializers.ListField(child=serializers.IntegerField(), required=False)
+
+
+class PersonOutput(serializers.Serializer):
+    id = serializers.IntegerField()
+    full_name = serializers.CharField()
+    department = serializers.CharField(source="department.name")
+
+
+class ProposalOutput(serializers.ModelSerializer):
+    """Seen by the PI team too, so it must never carry anything about reviewers."""
+
+    call_title = serializers.CharField(source="call.title")
+    pi = PersonOutput()
+    coinvestigators = serializers.SerializerMethodField()
+    is_mine = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Proposal
+        fields = [
+            "id",
+            "call",
+            "call_title",
+            "title",
+            "abstract",
+            "requested_budget",
+            "state",
+            "return_reason",
+            "submitted_at",
+            "pi",
+            "coinvestigators",
+            "is_mine",
+        ]
+
+    def get_coinvestigators(self, proposal):
+        return PersonOutput([c.user for c in proposal.coinvestigators.all()], many=True).data
+
+    def get_is_mine(self, proposal):
+        return proposal.pi_id == self.context["request"].user.pk

@@ -20,7 +20,7 @@ Requires Docker Desktop. All commands run in a terminal at the repository root.
 
 ## Test users
 
-`officer1`, `dean1`, `admin1`, `researcher001` to `researcher003`. The password is the
+`officer1`, `dean1`, `admin1`, `researcher001` to `researcher008`. The password is the
 `SEED_PASSWORD` from your `.env`. Local development only.
 
 ## Checks

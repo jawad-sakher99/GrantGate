@@ -109,6 +109,81 @@
           "value": "${SEED_PASSWORD}"
         }
       ]
+    },
+    {
+      "id": "d9bfbf3d-fdf0-5368-a0fb-0c8ebd32b61d",
+      "username": "researcher004",
+      "enabled": true,
+      "email": "researcher004@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher004",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "id": "85da1d33-4233-5658-b917-62c1eea3e189",
+      "username": "researcher005",
+      "enabled": true,
+      "email": "researcher005@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher005",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "id": "858292cf-9d36-5250-908e-0f386bd6574b",
+      "username": "researcher006",
+      "enabled": true,
+      "email": "researcher006@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher006",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "id": "fb821660-5342-5350-a081-70a6f9fe2b0f",
+      "username": "researcher007",
+      "enabled": true,
+      "email": "researcher007@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher007",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
+    },
+    {
+      "id": "5ee78f10-036f-56a0-9355-d03b8c32aaff",
+      "username": "researcher008",
+      "enabled": true,
+      "email": "researcher008@grantgate.test",
+      "emailVerified": true,
+      "firstName": "researcher008",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SEED_PASSWORD}"
+        }
+      ]
     }
   ]
 }

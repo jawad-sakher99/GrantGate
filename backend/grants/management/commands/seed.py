@@ -18,6 +18,11 @@ USERS = [
     ("researcher001", Role.RESEARCHER, 3),
     ("researcher002", Role.RESEARCHER, 4),
     ("researcher003", Role.RESEARCHER, 5),
+    ("researcher004", Role.RESEARCHER, 6),
+    ("researcher005", Role.RESEARCHER, 7),
+    ("researcher006", Role.RESEARCHER, 8),
+    ("researcher007", Role.RESEARCHER, 9),
+    ("researcher008", Role.RESEARCHER, 10),
 ]
 
 

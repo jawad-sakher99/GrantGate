@@ -25,3 +25,8 @@ whoever can create an account at the provider.
 
 Sign-in through Keycloak works end to end (sign in, /api/me, sign out) with the officer, dean,
 administrator and researcher test users. The fixed-user fallback is not needed.
+
+## Sprint 1 assumptions (to be confirmed)
+
+- Co-investigators must be users with the researcher role.
+- The optional PDF attachment of a proposal is not built yet.
