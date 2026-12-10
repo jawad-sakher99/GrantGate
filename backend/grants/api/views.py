@@ -6,9 +6,16 @@ from accounts.models import Role, User
 from accounts.permissions import roles
 from grants.models import Call
 from grants.services import calls as call_service
-from grants.services import submission
+from grants.services import screening, submission
 
-from .serializers import CallInput, CallOutput, PersonOutput, ProposalInput, ProposalOutput
+from .serializers import (
+    CallInput,
+    CallOutput,
+    PersonOutput,
+    ProposalInput,
+    ProposalOutput,
+    ReturnInput,
+)
 
 
 def validated(serializer_class, request):
@@ -75,3 +82,28 @@ def researchers(request):
     return Response(
         PersonOutput(others.select_related("department").order_by("full_name"), many=True).data
     )
+
+
+def acted_on(request, pk, action, **data):
+    """Run a service on a proposal the caller can see; anything else is 404."""
+    get_object_or_404(visible(request), pk=pk)
+    action(request.user, pk, **data)
+    return Response(proposal_data(request, visible(request).get(pk=pk)))
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.OFFICER,))])
+def accept(request, pk):
+    return acted_on(request, pk, screening.accept)
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.OFFICER,))])
+def send_back(request, pk):
+    return acted_on(request, pk, screening.send_back, **validated(ReturnInput, request))
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.RESEARCHER,))])
+def resubmit(request, pk):
+    return acted_on(request, pk, screening.resubmit, **validated(ProposalInput, request))

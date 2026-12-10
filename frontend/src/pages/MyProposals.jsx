@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { useLoad } from "../useLoad.js";
 
 export default function MyProposals() {
@@ -15,6 +17,12 @@ export default function MyProposals() {
             {p.call_title} · {p.requested_budget} · {p.state.replace("_", " ")}
             {!p.is_mine && ` · PI: ${p.pi.full_name}`}
           </p>
+          {p.state === "returned" && (
+            <p>
+              Returned: {p.return_reason}{" "}
+              {p.is_mine && <Link to={`/proposals/${p.id}/edit`}>Edit and resubmit</Link>}
+            </p>
+          )}
         </article>
       ))}
     </>

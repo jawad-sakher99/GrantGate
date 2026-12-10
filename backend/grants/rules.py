@@ -37,3 +37,27 @@ def check_coinvestigators(pi_id, ids, maximum):
         raise RuleViolation(
             "too_many_coinvestigators", f"At most {maximum} co-investigators are allowed."
         )
+
+
+# Withdrawal (FR-13) is not built, so nothing leads to "withdrawn".
+TRANSITIONS = {
+    "submitted": {"under_review", "returned"},
+    "returned": {"submitted"},
+    "under_review": {"reviewed"},
+    "reviewed": {"awarded", "declined"},
+}
+
+
+def check_transition(state, target):
+    if target not in TRANSITIONS.get(state, ()):
+        raise RuleViolation(
+            "invalid_state",
+            f"A proposal that is {state.replace('_', ' ')} cannot become "
+            f"{target.replace('_', ' ')}.",
+            409,
+        )
+
+
+def check_return_reason(reason):
+    if not reason.strip():
+        raise RuleViolation("reason_required", "Give the reason for returning the proposal.")

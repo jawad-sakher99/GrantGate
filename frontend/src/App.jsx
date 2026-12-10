@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router";
 
 import { csrfToken, getMe } from "./api.js";
+import CallProposals from "./pages/CallProposals.jsx";
 import Calls from "./pages/Calls.jsx";
 import MyProposals from "./pages/MyProposals.jsx";
-import { NewProposal } from "./pages/ProposalForm.jsx";
+import { EditProposal, NewProposal } from "./pages/ProposalForm.jsx";
 
 export default function App() {
   const [me, setMe] = useState(undefined); // undefined while loading
@@ -47,10 +48,14 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Calls me={me} />} />
+          {(me.role === "officer" || me.role === "dean") && (
+            <Route path="/calls/:callId" element={<CallProposals me={me} />} />
+          )}
           {me.role === "researcher" && (
             <>
               <Route path="/proposals" element={<MyProposals />} />
               <Route path="/calls/:callId/submit" element={<NewProposal />} />
+              <Route path="/proposals/:id/edit" element={<EditProposal />} />
             </>
           )}
           <Route path="*" element={<h1>Page not found</h1>} />

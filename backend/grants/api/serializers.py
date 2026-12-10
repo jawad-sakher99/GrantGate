@@ -78,3 +78,7 @@ class ProposalOutput(serializers.ModelSerializer):
 
     def get_is_mine(self, proposal):
         return proposal.pi_id == self.context["request"].user.pk
+
+
+class ReturnInput(serializers.Serializer):
+    reason = serializers.CharField(max_length=2000, allow_blank=True, required=False, default="")
