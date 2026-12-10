@@ -18,3 +18,6 @@ Dump: `grantgate-20261210T181440Z.dump`
 View `pi_review_view` and trigger `grants_assignment_guard` present after restore: yes.
 
 Result: **passed**.
+
+Later the same day, after attachments were added, the runbook step that unpacks the media archive
+into the `grantgate-media` volume was run against the newest archive and completed without errors.
