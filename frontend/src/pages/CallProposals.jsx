@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 
 import { api } from "../api.js";
+import Reviewers from "./Reviewers.jsx";
 import { useLoad } from "../useLoad.js";
 
 function Screening({ proposal, onDone }) {
@@ -59,6 +60,7 @@ export default function CallProposals({ me }) {
           {me.role === "officer" && p.state === "submitted" && (
             <Screening proposal={p} onDone={reload} />
           )}
+          {me.role === "officer" && p.state === "under_review" && <Reviewers proposal={p} />}
         </article>
       ))}
     </>

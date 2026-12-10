@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from grants import clock
-from grants.models import Call, Proposal
+from grants.models import Assignment, Call, Proposal
 
 
 class CallInput(serializers.Serializer):
@@ -55,6 +55,7 @@ class ProposalOutput(serializers.ModelSerializer):
     pi = PersonOutput()
     coinvestigators = serializers.SerializerMethodField()
     is_mine = serializers.SerializerMethodField()
+    is_coinvestigator = serializers.SerializerMethodField()
 
     class Meta:
         model = Proposal
@@ -71,6 +72,7 @@ class ProposalOutput(serializers.ModelSerializer):
             "pi",
             "coinvestigators",
             "is_mine",
+            "is_coinvestigator",
         ]
 
     def get_coinvestigators(self, proposal):
@@ -79,6 +81,24 @@ class ProposalOutput(serializers.ModelSerializer):
     def get_is_mine(self, proposal):
         return proposal.pi_id == self.context["request"].user.pk
 
+    def get_is_coinvestigator(self, proposal):
+        user = self.context["request"].user.pk
+        return any(c.user_id == user for c in proposal.coinvestigators.all())
+
 
 class ReturnInput(serializers.Serializer):
     reason = serializers.CharField(max_length=2000, allow_blank=True, required=False, default="")
+
+
+class AssignInput(serializers.Serializer):
+    reviewer = serializers.IntegerField()
+
+
+class AssignmentForOfficer(serializers.ModelSerializer):
+    """Names the reviewer, so it is for the research officer only."""
+
+    reviewer = serializers.CharField(source="reviewer.full_name")
+
+    class Meta:
+        model = Assignment
+        fields = ["id", "reviewer", "due_date", "status"]

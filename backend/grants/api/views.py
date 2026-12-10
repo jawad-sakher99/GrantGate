@@ -5,10 +5,13 @@ from rest_framework.response import Response
 from accounts.models import Role, User
 from accounts.permissions import roles
 from grants.models import Call
+from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
 from grants.services import screening, submission
 
 from .serializers import (
+    AssignInput,
+    AssignmentForOfficer,
     CallInput,
     CallOutput,
     PersonOutput,
@@ -107,3 +110,28 @@ def send_back(request, pk):
 @permission_classes([roles(POST=(Role.RESEARCHER,))])
 def resubmit(request, pk):
     return acted_on(request, pk, screening.resubmit, **validated(ProposalInput, request))
+
+
+@api_view(["GET"])
+@permission_classes([roles(GET=(Role.OFFICER,))])
+def candidates(request, pk):
+    proposal = get_object_or_404(visible(request), pk=pk)
+    assignments = proposal.assignments.select_related("reviewer").order_by("id")
+    return Response(
+        {
+            "reviewers_per_proposal": proposal.call.reviewers_per_proposal,
+            "load_limit": proposal.call.load_limit,
+            "assignments": AssignmentForOfficer(assignments, many=True).data,
+            "candidates": assignment_service.candidates(proposal),
+        }
+    )
+
+
+@api_view(["POST"])
+@permission_classes([roles(POST=(Role.OFFICER,))])
+def assignments(request, pk):
+    get_object_or_404(visible(request), pk=pk)
+    created = assignment_service.assign(
+        request.user, pk, validated(AssignInput, request)["reviewer"]
+    )
+    return Response(AssignmentForOfficer(created).data, status=201)

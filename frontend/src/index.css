@@ -68,3 +68,8 @@ nav {
   display: flex;
   gap: 1rem;
 }
+
+.excluded {
+  color: #555;
+  background: #eee;
+}

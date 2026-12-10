@@ -61,3 +61,33 @@ def check_transition(state, target):
 def check_return_reason(reason):
     if not reason.strip():
         raise RuleViolation("reason_required", "Give the reason for returning the proposal.")
+
+
+def reviewer_problem(
+    *,
+    reviewer_id,
+    reviewer_department,
+    pi_id,
+    pi_department,
+    coinvestigator_ids,
+    already_assigned,
+    load,
+    load_limit,
+):
+    """(code, reason) when this reviewer cannot take this proposal, else None."""
+    if reviewer_id == pi_id:
+        return "reviewer_is_pi", "is the PI"
+    if reviewer_id in coinvestigator_ids:
+        return "reviewer_is_coinvestigator", "co-investigator"
+    if reviewer_department == pi_department:
+        return "same_department", "same department as PI"
+    if already_assigned:
+        return "already_assigned", "already assigned"
+    if load >= load_limit:
+        return "load_limit", "load limit reached"
+    return None
+
+
+def check_reviewer_count(active, maximum):
+    if active >= maximum:
+        raise RuleViolation("enough_reviewers", f"A proposal has at most {maximum} reviewers.", 409)

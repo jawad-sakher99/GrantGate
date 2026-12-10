@@ -21,6 +21,8 @@ ENDPOINTS = [
     ("post", "/api/proposals/1/return", {Role.OFFICER}),
     ("post", "/api/proposals/1/resubmit", {Role.RESEARCHER}),
     ("get", "/api/researchers", {Role.RESEARCHER}),
+    ("get", "/api/proposals/1/candidates", {Role.OFFICER}),
+    ("post", "/api/proposals/1/assignments", {Role.OFFICER}),
 ]
 
 
