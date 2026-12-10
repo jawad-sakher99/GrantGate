@@ -7,6 +7,7 @@ from accounts.permissions import roles
 from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
+from grants.services import decision as decision_service
 from grants.services import reviews as review_service
 from grants.services import screening, submission
 
@@ -15,6 +16,7 @@ from .serializers import (
     AssignmentForOfficer,
     CallInput,
     CallOutput,
+    DecisionInput,
     PersonOutput,
     ProposalInput,
     ProposalOutput,
@@ -165,3 +167,12 @@ def review(request, pk):
 def cancel_assignment(request, pk):
     get_object_or_404(Assignment, pk=pk)
     return Response(AssignmentForOfficer(assignment_service.cancel_overdue(request.user, pk)).data)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([roles(GET=(Role.DEAN,), POST=(Role.DEAN,))])
+def decide(request, pk):
+    get_object_or_404(Call, pk=pk)
+    if request.method == "POST":
+        decision_service.decide(request.user, pk, validated(DecisionInput, request).get("awards"))
+    return Response(decision_service.preview(Call.objects.get(pk=pk)))

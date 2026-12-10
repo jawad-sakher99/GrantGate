@@ -67,6 +67,7 @@ class ProposalOutput(serializers.ModelSerializer):
             "abstract",
             "requested_budget",
             "state",
+            "awarded_amount",
             "return_reason",
             "submitted_at",
             "pi",
@@ -134,3 +135,16 @@ class ReviewTask(serializers.ModelSerializer):
             "impact",
             "comment",
         ]
+
+
+class DecisionInput(serializers.Serializer):
+    awards = serializers.DictField(
+        child=serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0),
+        required=False,
+    )
+
+    def validate_awards(self, awards):
+        try:
+            return {int(key): amount for key, amount in awards.items()}
+        except ValueError as error:
+            raise serializers.ValidationError("Keys must be proposal ids.") from error

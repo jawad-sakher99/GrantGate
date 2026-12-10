@@ -4,6 +4,7 @@ import { Link, Route, Routes } from "react-router";
 import { csrfToken, getMe } from "./api.js";
 import CallProposals from "./pages/CallProposals.jsx";
 import Calls from "./pages/Calls.jsx";
+import Decision from "./pages/Decision.jsx";
 import MyProposals from "./pages/MyProposals.jsx";
 import { EditProposal, NewProposal } from "./pages/ProposalForm.jsx";
 import { MyReviews, ReviewForm } from "./pages/Reviews.jsx";
@@ -54,6 +55,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Calls me={me} />} />
+          {me.role === "dean" && <Route path="/calls/:callId/decision" element={<Decision />} />}
           {(me.role === "officer" || me.role === "dean") && (
             <Route path="/calls/:callId" element={<CallProposals me={me} />} />
           )}

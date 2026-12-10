@@ -41,3 +41,17 @@ def review_overdue(assignment, officer_email):
         f'The review of "{assignment.proposal.title}" by {assignment.reviewer.full_name} '
         f"was due on {assignment.due_date} and has not been submitted.",
     )
+
+
+def decision_made(proposal):
+    if proposal.state == "awarded":
+        outcome = f"was awarded {proposal.awarded_amount}"
+    elif proposal.state == "declined":
+        outcome = "was declined"
+    else:
+        outcome = "was not considered, because it had not been accepted for review"
+    return send(
+        proposal.pi.email,
+        "Decision on your proposal: " + proposal.title,
+        f'Your proposal "{proposal.title}" {outcome}. Sign in to GrantGate for details.',
+    )
