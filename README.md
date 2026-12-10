@@ -8,7 +8,7 @@ Requires Docker Desktop. All commands run in a terminal at the repository root.
 
 1. Copy `.env.example` to `.env` and fill in the empty values.
 2. `docker compose up -d --build`
-3. `docker compose exec api python manage.py seed`
+3. `docker compose exec api python manage.py seed` (departments, users, 3 calls, 150 proposals)
 4. Open http://localhost:15173 and sign in.
 
 | Service | Address |
@@ -20,7 +20,7 @@ Requires Docker Desktop. All commands run in a terminal at the repository root.
 
 ## Test users
 
-`officer1`, `dean1`, `admin1`, `researcher001` to `researcher008`. The password is the
+`officer1` to `officer3`, `dean1`, `admin1`, `researcher001` to `researcher200`. The password is the
 `SEED_PASSWORD` from your `.env`. Local development only.
 
 ## Checks

@@ -16,6 +16,7 @@ x-api: &api
   volumes:
     - ./backend:/app/backend
     - ./config:/app/config:ro
+    - ./infra:/app/infra:ro
 
 services:
   db:
