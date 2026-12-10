@@ -86,6 +86,7 @@ REST_FRAMEWORK = {
 
 EMAIL_HOST = env("EMAIL_HOST", "mailpit")
 EMAIL_PORT = int(env("EMAIL_PORT", "1025"))
+EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "grantgate@grantgate.test")
 
 LOGGING = {

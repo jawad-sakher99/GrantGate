@@ -9,6 +9,7 @@ import audit
 from accounts.models import Role, User
 from grants import clock, rules
 from grants.models import Assignment, Proposal, State
+from notifications import emails
 
 
 def _reviewers():
@@ -108,4 +109,6 @@ def assign(actor, proposal_pk, reviewer_id):
         due_date=now.date() + timedelta(days=proposal.call.review_days),
     )
     audit.record(actor, "assignment.created", assignment, {"proposal": proposal.pk})
+    # Only after commit, so a rolled-back assignment never sends a request.
+    transaction.on_commit(lambda: emails.review_requested(assignment))
     return assignment
