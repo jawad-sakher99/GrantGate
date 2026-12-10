@@ -8,7 +8,8 @@ x-prod-api: &prod-api
     args:
       REQUIREMENTS: requirements.txt
   user: app
-  volumes: !reset []
+  volumes: !override
+    - media:/app/media
   restart: unless-stopped
 
 x-prod-env: &prod-env
@@ -70,6 +71,7 @@ services:
       PGDATABASE: grantgate
     volumes:
       - ./infra/backup:/scripts:ro
+      - media:/media:ro
       - backups:/backups
     command: bash /scripts/nightly.sh
     depends_on:

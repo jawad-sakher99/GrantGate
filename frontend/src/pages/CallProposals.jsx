@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { api } from "../api.js";
+import { DownloadLink } from "./Attachment.jsx";
 import Report from "./Report.jsx";
 import Reviewers from "./Reviewers.jsx";
 import { useLoad } from "../useLoad.js";
@@ -64,6 +65,11 @@ export default function CallProposals({ me }) {
             <p>Co-investigators: {p.coinvestigators.map((c) => c.full_name).join(", ")}</p>
           )}
           <p>{p.abstract}</p>
+          {p.has_attachment && (
+            <p>
+              <DownloadLink proposalId={p.id} />
+            </p>
+          )}
           {me.role === "officer" && p.state === "submitted" && (
             <Screening proposal={p} onDone={reload} />
           )}

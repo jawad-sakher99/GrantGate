@@ -4,5 +4,6 @@ set -euo pipefail
 file="/backups/grantgate-$(date -u +%Y%m%dT%H%M%SZ).dump"
 pg_dump --format=custom --file="$file.part"
 mv "$file.part" "$file"
-find /backups -name 'grantgate-*.dump' -mtime +14 -delete
-echo "backup written: $file"
+tar -czf "${file%.dump}.media.tar.gz" -C /media .
+find /backups -name 'grantgate-*' -mtime +14 -delete
+echo "backup written: $file and its media archive"

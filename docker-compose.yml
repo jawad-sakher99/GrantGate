@@ -17,6 +17,7 @@ x-api: &api
     - ./backend:/app/backend
     - ./config:/app/config:ro
     - ./infra:/app/infra:ro
+    - media:/app/media
 
 services:
   db:
@@ -100,3 +101,5 @@ services:
 volumes:
   pgdata:
     name: grantgate-pgdata
+  media:
+    name: grantgate-media

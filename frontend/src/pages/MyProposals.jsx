@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 
 import { useLoad } from "../useLoad.js";
+import { AttachForm, DownloadLink } from "./Attachment.jsx";
 
 export default function MyProposals() {
-  const [proposals, error] = useLoad("proposals");
+  const [proposals, error, reload] = useLoad("proposals");
 
   // Proposals the user only reviews are listed under My reviews, not here.
   const team = proposals?.filter((p) => p.is_mine || p.is_coinvestigator);
@@ -20,6 +21,14 @@ export default function MyProposals() {
             {p.call_title} · {p.requested_budget} · {p.state.replace("_", " ")}
             {!p.is_mine && ` · PI: ${p.pi.full_name}`}
           </p>
+          {p.has_attachment && (
+            <p>
+              <DownloadLink proposalId={p.id} />
+            </p>
+          )}
+          {p.is_mine && (p.state === "submitted" || p.state === "returned") && (
+            <AttachForm proposal={p} onDone={reload} />
+          )}
           {p.awarded_amount && <p>Awarded {p.awarded_amount}</p>}
           {p.is_mine && (p.state === "awarded" || p.state === "declined") && (
             <p>

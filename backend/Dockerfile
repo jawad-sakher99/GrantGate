@@ -5,7 +5,8 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 ARG REQUIREMENTS=requirements-dev.txt
 WORKDIR /app/backend
 COPY backend/requirements.txt backend/requirements-dev.txt ./
-RUN pip install --no-cache-dir -r "$REQUIREMENTS" && useradd --system --create-home app
+RUN pip install --no-cache-dir -r "$REQUIREMENTS" && useradd --system --create-home app \
+    && mkdir /app/media && chown app /app/media
 COPY config /app/config
 COPY backend ./
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000"]

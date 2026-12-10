@@ -13,6 +13,18 @@ test("submit, accept, assign three reviewers, three reviews, reviewed", async ({
   await openCall(officer, callTitle);
   const pi = await signIn(browser, "researcher001");
   await submitProposal(pi, callTitle, title);
+  const mine = pi.getByRole("article").filter({ hasText: title });
+  await mine
+    .getByLabel("Attach a PDF")
+    .setInputFiles({
+      name: "plan.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4"),
+    });
+  await mine.getByRole("button", { name: "Upload" }).click();
+  await expect(
+    mine.getByRole("link", { name: "Download the attached PDF" }),
+  ).toBeVisible();
 
   await officer.getByRole("link", { name: callTitle }).click();
   const proposal = officer.getByRole("article").filter({ hasText: title });

@@ -32,7 +32,9 @@ This replaces the live data. Stop the writers first.
 1. `prod stop api scheduler`
 2. `prod exec backup bash -c 'ls -1t /backups'` and pick a dump.
 3. `prod exec backup bash -c 'pg_restore --clean --if-exists --exit-on-error -d grantgate /backups/<file>'`
-4. `prod start api scheduler`
+4. Restore the attached files from the archive with the same time stamp:
+   `prod run --rm -v grantgate-media:/restore backup tar -xzf /backups/<file>.media.tar.gz -C /restore`
+5. `prod start api scheduler`
 
 ## Routine tasks
 

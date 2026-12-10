@@ -29,7 +29,8 @@ administrator and researcher test users. The fixed-user fallback is not needed.
 ## Sprint 1 assumptions (to be confirmed)
 
 - Co-investigators must be users with the researcher role.
-- The optional PDF attachment of a proposal is not built yet.
+- The optional PDF attachment (up to 5 MB) can be added or replaced by the PI only before the
+  proposal is accepted and while the call is open, so reviewers all see the same file.
 
 ## Seed data (seed-v1)
 
