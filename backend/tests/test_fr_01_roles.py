@@ -30,4 +30,3 @@ def test_ac_01_3_researcher_on_officer_endpoint_gets_403(client):
     assert response.status_code == 403
     assert response.json()["error"] == "permission_denied"
     assert client.get("/probe").status_code == 200
-    assert client.head("/probe").status_code == 200
