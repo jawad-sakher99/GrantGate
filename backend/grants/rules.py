@@ -23,6 +23,24 @@ def check_call_open(deadline, decided, today):
         raise RuleViolation("call_closed", "This call is closed.", 409)
 
 
+MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+
+
+def check_attachment(name, size, head):
+    """head: the first bytes of the file; the name alone proves nothing."""
+    if not name.lower().endswith(".pdf") or not head.startswith(b"%PDF-"):
+        raise RuleViolation("not_a_pdf", "The attachment must be a PDF file.")
+    if size > MAX_ATTACHMENT_BYTES:
+        raise RuleViolation("file_too_large", "The attachment cannot be larger than 5 MB.")
+
+
+def check_can_attach(state):
+    if state not in ("submitted", "returned"):
+        raise RuleViolation(
+            "invalid_state", "A file can be attached only before the proposal is accepted.", 409
+        )
+
+
 def check_budget(requested, cap):
     if requested <= 0:
         raise RuleViolation("budget_not_positive", "The budget must be more than zero.")

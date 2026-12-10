@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Length
@@ -57,7 +59,13 @@ class State(models.TextChoices):
     WITHDRAWN = "withdrawn"
 
 
+def attachment_path(proposal, filename):
+    # A random name: nothing the user typed reaches the file system.
+    return f"attachments/{uuid4().hex}.pdf"
+
+
 class Proposal(models.Model):
+    attachment = models.FileField(upload_to=attachment_path, blank=True)
     call = models.ForeignKey(Call, on_delete=models.PROTECT, related_name="proposals")
     pi = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="proposals"

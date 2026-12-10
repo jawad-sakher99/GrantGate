@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { api } from "../api.js";
 import { useLoad } from "../useLoad.js";
+import { DownloadLink } from "./Attachment.jsx";
 
 export function MyReviews() {
   const [tasks, error] = useLoad("assignments?mine=1");
@@ -96,6 +97,11 @@ export function ReviewForm() {
         Due {task.due_date} · requested {task.requested_budget}
       </p>
       <p>{task.abstract}</p>
+      {task.has_attachment && (
+        <p>
+          <DownloadLink proposalId={task.proposal} />
+        </p>
+      )}
       <Fields task={task} />
     </>
   );

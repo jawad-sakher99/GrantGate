@@ -56,10 +56,12 @@ class ProposalOutput(serializers.ModelSerializer):
     coinvestigators = serializers.SerializerMethodField()
     is_mine = serializers.SerializerMethodField()
     is_coinvestigator = serializers.SerializerMethodField()
+    has_attachment = serializers.BooleanField(source="attachment", read_only=True)
 
     class Meta:
         model = Proposal
         fields = [
+            "has_attachment",
             "id",
             "call",
             "call_title",
@@ -116,6 +118,11 @@ class ReviewTask(serializers.ModelSerializer):
     """What a reviewer sees: their own work and the proposal, nothing about other reviewers."""
 
     proposal_title = serializers.CharField(source="proposal.title")
+    has_attachment = serializers.SerializerMethodField()
+
+    def get_has_attachment(self, assignment):
+        return bool(assignment.proposal.attachment)
+
     abstract = serializers.CharField(source="proposal.abstract")
     requested_budget = serializers.DecimalField(
         source="proposal.requested_budget", max_digits=12, decimal_places=2
@@ -125,6 +132,8 @@ class ReviewTask(serializers.ModelSerializer):
         model = Assignment
         fields = [
             "id",
+            "proposal",
+            "has_attachment",
             "proposal_title",
             "abstract",
             "requested_budget",

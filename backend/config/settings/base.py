@@ -3,6 +3,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 CALL_RULES_PATH = BASE_DIR.parent / "config" / "call_rules.json"
+# Uploaded files. Served only through an endpoint that checks who is asking.
+MEDIA_ROOT = BASE_DIR.parent / "media"
 
 env = os.environ.get
 
@@ -51,6 +53,7 @@ DATABASES = {
 
 # Cookie names are specific because other services on localhost share the cookie jar.
 SESSION_COOKIE_NAME = "grantgate_sessionid"
+SESSION_COOKIE_AGE = 8 * 3600  # one working day, then sign in again
 CSRF_COOKIE_NAME = "grantgate_csrftoken"
 
 AUTH_USER_MODEL = "accounts.User"

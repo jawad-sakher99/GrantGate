@@ -17,6 +17,14 @@ export async function api(path, body, method = "POST") {
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
     body: JSON.stringify(body),
   };
+  return send(path, options);
+}
+
+export function upload(path, formData) {
+  return send(path, { method: "POST", headers: { "X-CSRFToken": csrfToken() }, body: formData });
+}
+
+async function send(path, options) {
   const response = await fetch(`/api/${path}`, options);
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.message ?? `Request failed (HTTP ${response.status}).`);

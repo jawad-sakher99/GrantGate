@@ -29,7 +29,8 @@ administrator and researcher test users. The fixed-user fallback is not needed.
 ## Sprint 1 assumptions (to be confirmed)
 
 - Co-investigators must be users with the researcher role.
-- The optional PDF attachment of a proposal is not built yet.
+- The optional PDF attachment (up to 5 MB) can be added or replaced by the PI only before the
+  proposal is accepted and while the call is open, so reviewers all see the same file.
 
 ## Seed data (seed-v1)
 
@@ -43,3 +44,9 @@ administrator and researcher test users. The fixed-user fallback is not needed.
 The research officer may remove an overdue assignment and assign another reviewer, who gets a
 full new review period. Without this, one missed review would block the proposal, and with it
 the decision of the whole call. The same reviewer cannot be assigned to that proposal again.
+
+## ADR-11: No hosting target yet
+
+The production stack is built and tested locally (HTTPS through Caddy, gunicorn, nightly
+backups, a restore test). The CI deploy job only prints a message. NFR-02 (uptime in the week
+before a deadline) can be measured only once there is a server.

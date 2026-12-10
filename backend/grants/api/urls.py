@@ -10,6 +10,7 @@ urlpatterns = [
     path("calls/<int:pk>/report", views.call_report),
     path("proposals", views.proposals),
     path("proposals/<int:pk>", views.proposal_detail),
+    path("proposals/<int:pk>/attachment", views.attachment),
     path("proposals/<int:pk>/accept", views.accept),
     path("proposals/<int:pk>/return", views.send_back),
     path("proposals/<int:pk>/resubmit", views.resubmit),

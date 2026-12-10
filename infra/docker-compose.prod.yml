@@ -1,0 +1,98 @@
+# Used on top of the dev file:
+#   docker compose -f docker-compose.yml -f infra/docker-compose.prod.yml up -d --build
+# Paths are relative to the repository root.
+
+x-prod-api: &prod-api
+  image: grantgate-api:prod
+  build:
+    args:
+      REQUIREMENTS: requirements.txt
+  user: app
+  volumes: !override
+    - media:/app/media
+  restart: unless-stopped
+
+x-prod-env: &prod-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  ALLOWED_HOSTS: ${SITE_ADDRESS:-localhost}
+  CSRF_TRUSTED_ORIGINS: ${PUBLIC_URL:-https://localhost:18443}
+
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+
+  oidc:
+    restart: unless-stopped
+
+  # The dev containers run as root, so files they uploaded would be closed to the "app" user.
+  media-owner:
+    <<: *prod-api
+    environment: *prod-env
+    user: root
+    command: chown -R app /app/media
+    restart: "no"
+
+  api:
+    <<: *prod-api
+    environment: *prod-env
+    ports: !reset []
+    depends_on:
+      db:
+        condition: service_healthy
+      media-owner:
+        condition: service_completed_successfully
+    # The log format leaves out query strings, which carry sign-in codes.
+    command: >-
+      sh -c "python manage.py migrate && exec gunicorn config.wsgi --bind 0.0.0.0:8000
+      --workers 4 --threads 4 --access-logfile - --access-logformat '%(t)s %(m)s %(U)s %(s)s %(L)s'"
+
+  scheduler:
+    <<: *prod-api
+    environment: *prod-env
+
+  web:
+    profiles: [dev]
+
+  proxy:
+    build:
+      context: ./frontend
+      target: static
+    image: grantgate-proxy:prod
+    container_name: grantgate-proxy
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      TLS: ${TLS:-internal}
+      OIDC_ORIGIN: http://localhost:${OIDC_PORT:-18080}
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-18443}:443"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+
+  backup:
+    image: postgres:16
+    container_name: grantgate-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: grantgate_user
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      PGDATABASE: grantgate
+    volumes:
+      - ./infra/backup:/scripts:ro
+      - media:/media:ro
+      - backups:/backups
+    command: bash /scripts/nightly.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+    name: grantgate-caddy-data
+  backups:
+    name: grantgate-backups

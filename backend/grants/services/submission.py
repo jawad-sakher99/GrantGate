@@ -40,6 +40,27 @@ def set_coinvestigators(proposal, users):
 
 
 @transaction.atomic
+def attach(actor, pk, upload):
+    """Add or replace the optional PDF of a proposal."""
+    proposal = Proposal.objects.select_for_update().get(pk=pk)
+    if proposal.pi_id != actor.pk:
+        raise rules.RuleViolation("not_the_pi", "Only the PI can attach a file.", 403)
+    rules.check_can_attach(proposal.state)
+    rules.check_call_open(proposal.call.deadline, proposal.call.decided, clock.today())
+    head = upload.read(5)
+    upload.seek(0)
+    rules.check_attachment(upload.name, upload.size, head)
+
+    storage, old = proposal.attachment.storage, proposal.attachment.name
+    proposal.attachment = upload  # stored under a random name; the sent name is not kept
+    proposal.save(update_fields=["attachment"])
+    audit.record(actor, "proposal.attached", proposal)
+    if old:
+        transaction.on_commit(lambda: storage.delete(old))
+    return proposal
+
+
+@transaction.atomic
 def submit(actor, call, *, title, abstract, requested_budget, coinvestigators=()):
     users = check_fields(
         call, actor, requested_budget=requested_budget, coinvestigators=list(coinvestigators)

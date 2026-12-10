@@ -11,7 +11,8 @@
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:${WEB_PORT}/*",
-        "http://localhost:${API_PORT}/*"
+        "http://localhost:${API_PORT}/*",
+        "${PUBLIC_URL}/*"
       ],
       "attributes": {
         "post.logout.redirect.uris": "+",

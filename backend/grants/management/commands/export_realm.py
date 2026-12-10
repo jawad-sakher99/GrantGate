@@ -32,7 +32,11 @@ def realm():
         "secret": "${OIDC_CLIENT_SECRET}",
         "standardFlowEnabled": True,
         "directAccessGrantsEnabled": False,
-        "redirectUris": ["http://localhost:${WEB_PORT}/*", "http://localhost:${API_PORT}/*"],
+        "redirectUris": [
+            "http://localhost:${WEB_PORT}/*",
+            "http://localhost:${API_PORT}/*",
+            "${PUBLIC_URL}/*",  # the HTTPS address of the production stack
+        ],
         "attributes": {"post.logout.redirect.uris": "+", "pkce.code.challenge.method": "S256"},
     }
     return {"realm": "grantgate", "enabled": True, "clients": [client], "users": users}

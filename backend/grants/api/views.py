@@ -1,9 +1,12 @@
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from accounts.models import Role, User
 from accounts.permissions import roles
+from grants import rules
 from grants.models import Assignment, Call
 from grants.services import assignment as assignment_service
 from grants.services import calls as call_service
@@ -82,6 +85,27 @@ def proposals(request):
 @api_view(["GET"])
 def proposal_detail(request, pk):
     return Response(proposal_data(request, get_object_or_404(visible(request), pk=pk)))
+
+
+@api_view(["GET", "POST"])
+@permission_classes([roles(POST=(Role.RESEARCHER,))])
+@parser_classes([MultiPartParser])
+def attachment(request, pk):
+    proposal = get_object_or_404(visible(request), pk=pk)
+    if request.method == "POST":
+        upload = request.FILES.get("file")
+        if upload is None:
+            raise rules.RuleViolation("no_file", "Choose a PDF file.")
+        submission.attach(request.user, pk, upload)
+        return Response(proposal_data(request, visible(request).get(pk=pk)), status=201)
+    if not proposal.attachment:
+        raise Http404
+    return FileResponse(
+        proposal.attachment.open("rb"),
+        as_attachment=True,
+        filename=f"proposal-{proposal.pk}.pdf",
+        content_type="application/pdf",
+    )
 
 
 @api_view(["GET"])
