@@ -1,19 +1,35 @@
+import { Check, Search, Undo2, Users } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
 import { api } from "../api.js";
+import {
+  Banner,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  FormField,
+  PageHeader,
+  Skeleton,
+  StateBadge,
+  useToast,
+} from "../components";
+import { STATES, money } from "../format.js";
+import { useLoad } from "../useLoad.js";
 import { DownloadLink } from "./Attachment.jsx";
 import Report from "./Report.jsx";
 import Reviewers from "./Reviewers.jsx";
-import { useLoad } from "../useLoad.js";
 
 function Screening({ proposal, onDone }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const toast = useToast();
 
-  async function act(action, body) {
+  async function act(action, body, done) {
     try {
       await api(`proposals/${proposal.id}/${action}`, body);
+      toast(done);
       onDone();
     } catch (failure) {
       setError(failure.message);
@@ -22,18 +38,80 @@ function Screening({ proposal, onDone }) {
 
   return (
     <div className="stack">
-      <button type="button" onClick={() => act("accept", {})}>
+      <Button
+        variant="primary"
+        icon={Check}
+        onClick={() => act("accept", {}, "Proposal accepted for review.")}
+      >
         Accept
-      </button>
-      <label>
-        Reason for returning
-        <textarea value={reason} maxLength={2000} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      <button type="button" onClick={() => act("return", { reason })}>
-        Return to the PI
-      </button>
-      {error && <p role="alert">{error}</p>}
+      </Button>
+      <FormField label="Reason for returning" hint="The PI reads this and can resubmit.">
+        <textarea
+          className="textarea"
+          value={reason}
+          maxLength={2000}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </FormField>
+      <div>
+        <Button
+          icon={Undo2}
+          onClick={() => act("return", { reason }, "Proposal returned to the PI.")}
+        >
+          Return to the PI
+        </Button>
+      </div>
+      {error && <Banner tone="danger">{error}</Banner>}
     </div>
+  );
+}
+
+function ProposalCard({ proposal: p, me, onChange }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <article className="proposal stack">
+      <div className="split">
+        <div className="stack">
+          <div className="row">
+            <h2>{p.title}</h2>
+            <StateBadge state={p.state} />
+          </div>
+          <dl className="facts">
+            <dt>PI</dt>
+            <dd>
+              {p.pi.full_name} <span className="muted">({p.pi.department})</span>
+            </dd>
+            <dt>Requested</dt>
+            <dd className="num">{money(p.requested_budget)}</dd>
+            {p.coinvestigators.length > 0 && (
+              <>
+                <dt>Co-investigators</dt>
+                <dd>{p.coinvestigators.map((c) => c.full_name).join(", ")}</dd>
+              </>
+            )}
+          </dl>
+          <p>{p.abstract}</p>
+          {p.has_attachment && <DownloadLink proposalId={p.id} />}
+        </div>
+        <div className="proposal__actions stack">
+          {me.role === "officer" && p.state === "submitted" && (
+            <Screening proposal={p} onDone={onChange} />
+          )}
+          {me.role === "officer" && p.state === "under_review" && (
+            <div>
+              <Button aria-expanded={open} icon={Users} onClick={() => setOpen(!open)}>
+                Reviewers
+              </Button>
+            </div>
+          )}
+          {!(me.role === "officer" && (p.state === "submitted" || p.state === "under_review")) && (
+            <p className="muted">No action needed at this stage.</p>
+          )}
+        </div>
+      </div>
+      {open && <Reviewers proposal={p} />}
+    </article>
   );
 }
 
@@ -41,40 +119,74 @@ export default function CallProposals({ me }) {
   const { callId } = useParams();
   const [call, callError] = useLoad(`calls/${callId}`);
   const [proposals, listError, reload] = useLoad(`calls/${callId}/proposals`);
+  const [search, setSearch] = useState("");
+  const [state, setState] = useState("");
   const error = callError || listError;
+  const needle = search.trim().toLowerCase();
+  const shown = proposals?.filter(
+    (p) =>
+      (!state || p.state === state) &&
+      `${p.title} ${p.pi.full_name} ${p.pi.department}`.toLowerCase().includes(needle),
+  );
 
   return (
     <>
-      <h1>{call?.title ?? "Proposals"}</h1>
-      {me.role === "dean" && (
-        <p>
-          <Link to={`/calls/${callId}/decision`}>Decide this call</Link>
-        </p>
-      )}
-      {error && <p role="alert">{error}</p>}
+      <PageHeader
+        title={call?.title ?? "Proposals"}
+        crumbs={[{ label: "Calls", to: "/" }, { label: call?.title ?? "Call" }]}
+        actions={
+          me.role === "dean" && (
+            <ButtonLink variant="primary" to={`/calls/${callId}/decision`}>
+              Decide this call
+            </ButtonLink>
+          )
+        }
+      />
+      {error && <Banner tone="danger">{error}</Banner>}
       <Report callId={callId} />
-      {proposals?.length === 0 && <p>No proposals yet.</p>}
-      {proposals?.map((p) => (
-        <article key={p.id}>
-          <h2>{p.title}</h2>
-          <p>
-            PI: {p.pi.full_name} ({p.pi.department}) · {p.requested_budget} ·{" "}
-            {p.state.replace("_", " ")}
-          </p>
-          {p.coinvestigators.length > 0 && (
-            <p>Co-investigators: {p.coinvestigators.map((c) => c.full_name).join(", ")}</p>
-          )}
-          <p>{p.abstract}</p>
-          {p.has_attachment && (
-            <p>
-              <DownloadLink proposalId={p.id} />
-            </p>
-          )}
-          {me.role === "officer" && p.state === "submitted" && (
-            <Screening proposal={p} onDone={reload} />
-          )}
-          {me.role === "officer" && p.state === "under_review" && <Reviewers proposal={p} />}
-        </article>
+      {!proposals && !error && <Skeleton lines={6} />}
+      {proposals?.length === 0 && (
+        <Card>
+          <EmptyState title="No proposals yet">
+            Proposals appear here as soon as researchers submit them.
+          </EmptyState>
+        </Card>
+      )}
+      {proposals?.length > 0 && (
+        <div className="row">
+          <div className="search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              className="input"
+              type="search"
+              aria-label="Search proposals"
+              placeholder="Search by title, PI or department"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="select amount-input"
+            aria-label="Show proposals"
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+          >
+            <option value="">All states</option>
+            {Object.entries(STATES).map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {shown?.length === 0 && proposals.length > 0 && (
+        <Card>
+          <EmptyState title="Nothing matches">Try another search or choose all states.</EmptyState>
+        </Card>
+      )}
+      {shown?.map((p) => (
+        <ProposalCard key={p.id} proposal={p} me={me} onChange={reload} />
       ))}
     </>
   );

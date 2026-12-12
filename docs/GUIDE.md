@@ -183,7 +183,7 @@ GrantGate/
 │   │   └── seed_data.py        invented development data
 │   ├── config/                 Django settings (base, dev, prod), URLs, error format
 │   └── tests/                  pytest; test names follow the acceptance criteria
-├── frontend/src/               App.jsx (routes), api.js, pages/
+├── frontend/src/               App.jsx (routes), api.js, pages/, components/ (design system), styles/tokens.css
 ├── e2e/                        Playwright tests, run on your machine
 ├── tests/load/                 k6 script and runner
 ├── infra/
@@ -198,6 +198,31 @@ GrantGate/
 **Where to start reading:** `backend/grants/rules.py`, then `backend/grants/services/`
 (begin with `assignment.py` and `decision.py`), then `grants/models.py` and `grants/api/views.py`.
 Views never contain rules; they call a service.
+
+### The user interface
+
+The front end uses a small design system. Colours, type sizes, spacing, radii and shadows are
+defined once in `frontend/src/styles/tokens.css`; the reusable pieces (app shell, sidebar, page
+header, button, card, table, badge, stat card, form field, empty state, toast, confirm dialog,
+skeleton, banner, progress bar, score input) are in `frontend/src/components/`. Pages use only
+these, with no inline styles. Fonts (Inter and Source Serif 4) and icons (lucide-react) are
+installed from npm and served by the app itself.
+
+- **Home (`/`)**: the officer and the dean see the calls dashboard (stat cards, banners for
+  overdue reviews and proposals without an eligible reviewer, and a "Needs action" column; the
+  dean also sees "Ready to decide"). A researcher sees reviews to do with due dates, their
+  proposals, and the calls open for submission.
+- **Open a call** is a side panel on the dashboard. **Reviewers** for a proposal are a searchable
+  list with load bars; people who cannot take the proposal are greyed out with the reason.
+- **Review form**: three 1 to 10 controls, a live character counter and a confirm step.
+- **Decision**: a ranked table, a sticky bar with the running total against the fund (red when
+  over), and a confirm dialog.
+- Proposal states always show colour and text. Money is shown as JOD with separators; dates as
+  "12 Dec 2026, 3 days left".
+
+Screenshots of every screen are in `docs/ui/before/` (old design) and `docs/ui/after/`. To
+retake them (stack up and seeded; the decided and PI-results screens need a decided call):
+`cd e2e && node screenshots.mjs ../docs/ui/after`.
 
 ## 5. Data model
 

@@ -13,6 +13,7 @@ test("submit, accept, assign three reviewers, three reviews, reviewed", async ({
   await openCall(officer, callTitle);
   const pi = await signIn(browser, "researcher001");
   await submitProposal(pi, callTitle, title);
+  await pi.getByRole("link", { name: "Go to my proposals" }).click();
   const mine = pi.getByRole("article").filter({ hasText: title });
   await mine
     .getByLabel("Attach a PDF")
@@ -72,13 +73,14 @@ test("submit, accept, assign three reviewers, three reviews, reviewed", async ({
     const reviewer = await signIn(browser, name);
     await reviewer.getByRole("link", { name: "My reviews" }).click();
     await reviewer.getByRole("link", { name: title }).click();
-    await reviewer.getByLabel("Merit (1 to 10)").fill("7");
-    await reviewer.getByLabel("Feasibility (1 to 10)").fill("8");
-    await reviewer.getByLabel("Impact (1 to 10)").fill("9");
+    await score(reviewer, "Merit", "7");
+    await score(reviewer, "Feasibility", "8");
+    await score(reviewer, "Impact", "9");
     await reviewer
       .getByLabel("Comment")
       .fill("A sound plan with clear aims. ".repeat(3));
     await reviewer.getByRole("button", { name: "Submit review" }).click();
+    await reviewer.getByRole("button", { name: "Confirm review" }).click();
     await expect(
       reviewer.getByRole("heading", { name: "My reviews" }),
     ).toBeVisible();
@@ -86,8 +88,15 @@ test("submit, accept, assign three reviewers, three reviews, reviewed", async ({
   }
 
   await officer.reload();
-  await expect(proposal).toContainText("reviewed");
+  await expect(proposal).toContainText("Reviewed");
 });
+
+async function score(page, name, value) {
+  await page
+    .getByRole("group", { name: `${name} (1 to 10)` })
+    .getByLabel(value, { exact: true })
+    .check();
+}
 
 async function idOf(officer, title) {
   const all = await (await officer.request.get("/api/proposals")).json();

@@ -1,6 +1,14 @@
 import { useParams } from "react-router";
 
+import { Banner, Card, EmptyState, PageHeader, Skeleton, StateBadge } from "../components";
+import { money } from "../format.js";
 import { useLoad } from "../useLoad.js";
+
+const SCORES = [
+  ["merit", "Merit"],
+  ["feasibility", "Feasibility"],
+  ["impact", "Impact"],
+];
 
 export default function PiReviews() {
   const { id } = useParams();
@@ -10,21 +18,41 @@ export default function PiReviews() {
 
   return (
     <>
-      <h1>Reviews{proposal && `: ${proposal.title}`}</h1>
+      <PageHeader
+        title={`Reviews${proposal ? `: ${proposal.title}` : ""}`}
+        crumbs={[{ label: "My proposals", to: "/proposals" }, { label: "Reviews" }]}
+        subtitle="Reviews are anonymous: you never see who wrote them."
+      />
+      {error && <Banner tone="danger">{error}</Banner>}
+      {!proposal && !error && <Skeleton lines={3} />}
       {proposal && (
-        <p>
-          Decision: {proposal.state}
-          {proposal.awarded_amount && `, ${proposal.awarded_amount}`}
-        </p>
+        <Card title="Decision">
+          <div className="row">
+            <StateBadge state={proposal.state} />
+            {proposal.awarded_amount && (
+              <span className="stat__value num">{money(proposal.awarded_amount)}</span>
+            )}
+          </div>
+        </Card>
       )}
-      {error && <p role="alert">{error}</p>}
-      {reviews?.length === 0 && <p>There are no reviews for this proposal.</p>}
+      {reviews?.length === 0 && (
+        <Card>
+          <EmptyState title="There are no reviews for this proposal">
+            Reviews appear here once the reviewers have submitted them.
+          </EmptyState>
+        </Card>
+      )}
       {reviews?.map((r) => (
-        <article key={r.review_number}>
+        <article className="review-card" key={r.review_number}>
           <h2>Review {r.review_number}</h2>
-          <p>
-            Merit {r.merit} · Feasibility {r.feasibility} · Impact {r.impact}
-          </p>
+          <div className="review-card__scores">
+            {SCORES.map(([key, label]) => (
+              <div className="score" key={key}>
+                <span className="score__value num">{r[key]}</span>
+                <span className="small muted">{label}</span>
+              </div>
+            ))}
+          </div>
           <p>{r.comment}</p>
         </article>
       ))}

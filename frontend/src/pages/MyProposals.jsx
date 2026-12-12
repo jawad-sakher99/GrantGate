@@ -1,5 +1,15 @@
 import { Link } from "react-router";
 
+import {
+  Banner,
+  ButtonLink,
+  Card,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  StateBadge,
+} from "../components";
+import { money } from "../format.js";
 import { useLoad } from "../useLoad.js";
 import { AttachForm, DownloadLink } from "./Attachment.jsx";
 
@@ -11,35 +21,66 @@ export default function MyProposals() {
 
   return (
     <>
-      <h1>My proposals</h1>
-      {error && <p role="alert">{error}</p>}
-      {team?.length === 0 && <p>No proposals yet.</p>}
+      <PageHeader
+        title="My proposals"
+        crumbs={[{ label: "Home", to: "/" }, { label: "My proposals" }]}
+      />
+      {error && <Banner tone="danger">{error}</Banner>}
+      {!proposals && !error && <Skeleton lines={5} />}
+      {team?.length === 0 && (
+        <Card>
+          <EmptyState
+            title="No proposals yet"
+            action={
+              <ButtonLink variant="primary" to="/">
+                See the open calls
+              </ButtonLink>
+            }
+          >
+            Choose an open call and submit your first proposal.
+          </EmptyState>
+        </Card>
+      )}
       {team?.map((p) => (
-        <article key={p.id}>
-          <h2>{p.title}</h2>
-          <p>
-            {p.call_title} · {p.requested_budget} · {p.state.replace("_", " ")}
-            {!p.is_mine && ` · PI: ${p.pi.full_name}`}
-          </p>
-          {p.has_attachment && (
-            <p>
-              <DownloadLink proposalId={p.id} />
-            </p>
+        <article className="proposal stack" key={p.id}>
+          <div className="row row--between">
+            <h2>{p.title}</h2>
+            <StateBadge state={p.state} />
+          </div>
+          <dl className="facts">
+            <dt>Call</dt>
+            <dd>{p.call_title}</dd>
+            <dt>Requested</dt>
+            <dd className="num">{money(p.requested_budget)}</dd>
+            {!p.is_mine && (
+              <>
+                <dt>PI</dt>
+                <dd>{p.pi.full_name}</dd>
+              </>
+            )}
+            {p.awarded_amount && (
+              <>
+                <dt>Awarded</dt>
+                <dd className="num">{money(p.awarded_amount)}</dd>
+              </>
+            )}
+          </dl>
+          {p.state === "returned" && (
+            <Banner tone="warn" title="Returned by the Deanship">
+              <span>{p.return_reason}</span>
+              {p.is_mine && <Link to={`/proposals/${p.id}/edit`}>Edit and resubmit</Link>}
+            </Banner>
           )}
+          {p.has_attachment && <DownloadLink proposalId={p.id} />}
           {p.is_mine && (p.state === "submitted" || p.state === "returned") && (
             <AttachForm proposal={p} onDone={reload} />
           )}
-          {p.awarded_amount && <p>Awarded {p.awarded_amount}</p>}
           {p.is_mine && (p.state === "awarded" || p.state === "declined") && (
-            <p>
-              <Link to={`/proposals/${p.id}/reviews`}>Read the reviews</Link>
-            </p>
-          )}
-          {p.state === "returned" && (
-            <p>
-              Returned: {p.return_reason}{" "}
-              {p.is_mine && <Link to={`/proposals/${p.id}/edit`}>Edit and resubmit</Link>}
-            </p>
+            <div>
+              <ButtonLink variant="primary" to={`/proposals/${p.id}/reviews`}>
+                Read the reviews
+              </ButtonLink>
+            </div>
           )}
         </article>
       ))}
