@@ -39,6 +39,7 @@ export async function openCall(
   title,
   { cap = "1000", fund = "5000" } = {},
 ) {
+  await officer.getByRole("button", { name: "Open a call" }).click();
   await officer.getByLabel("Title").fill(title);
   await officer.getByLabel("Deadline").fill("2099-12-31");
   await officer.getByLabel("Budget cap per proposal").fill(cap);

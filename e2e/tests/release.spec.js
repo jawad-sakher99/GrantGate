@@ -30,7 +30,7 @@ test("screens pass axe, the over-award is rejected and the PI sees no reviewer",
 
   const officer = await signIn(browser, "officer1");
   await expect(
-    officer.getByRole("button", { name: "Open call" }),
+    officer.getByRole("button", { name: "Open a call" }),
   ).toBeVisible();
   await axe(officer, "1 Calls dashboard");
   await officer.getByRole("link", { name: "Seed call: open" }).click();
@@ -121,6 +121,9 @@ test("screens pass axe, the over-award is rejected and the PI sees no reviewer",
     ["comment", "feasibility", "impact", "merit", "review_number"].sort(),
   );
 
+  // Heavy pages left open slow the next test down, most of all in WebKit.
+  for (const page of [visitor, officer, researcher, reviewer, dean, pi]) await page.context().close();
+
   if (info.project.name === "chromium" && process.env.WRITE_EVIDENCE) {
     const rows = checked.map(
       (c) => `| ${c.screen} | ${c.passes} | ${c.violations.length} |`,
@@ -140,6 +143,7 @@ test("a proposal can be submitted with the keyboard only", async ({
 }, info) => {
   const officer = await signIn(browser, "officer1");
   const title = `Keyboard ${info.project.name} ${Date.now()}`;
+  await officer.getByRole("button", { name: "Open a call" }).click();
   await officer.getByLabel("Title").focus();
   await officer.keyboard.type(title);
   await officer.getByLabel("Deadline").fill("2099-12-31");
