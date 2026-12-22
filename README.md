@@ -2,6 +2,19 @@
 
 Runs a university's internal research-grant call, from proposal submission to award.
 
+![A reviewer's page: reviews to do, with due dates, and finished reviews](docs/ui/after/08-my-reviews.png)
+
+Researchers submit proposals, the research office assigns reviewers, reviewers score, and the dean
+decides who is funded. The server enforces four rules:
+
+- **Conflict of interest:** a reviewer is never the PI, a co-investigator, or from the PI's department.
+- **Load limit:** a reviewer holds at most 5 proposals in one call.
+- **Fund limit:** an award never exceeds the requested budget, and all awards never exceed the fund.
+- **Anonymity:** a PI never sees who reviewed the proposal.
+
+**Built with:** Django REST Framework, React, PostgreSQL, Keycloak (OIDC), Docker Compose, pytest,
+Playwright, GitHub Actions
+
 **New here? Read the [project guide](docs/GUIDE.md).** Also: [demo script](docs/demo.md),
 [runbook](docs/runbook.md), [release notes](docs/release-notes-v1.0.0.md).
 
